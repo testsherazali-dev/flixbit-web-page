@@ -59,27 +59,24 @@ class ReviewsProvider extends ChangeNotifier {
     return _sellers.where((seller) => seller.category == category).toList();
   }
 
-  // Check if user can review a seller
-  bool canUserReviewSeller(String userId, String sellerId, {String? verificationMethod}) {
-    // Check if user has already reviewed this seller recently
-    final existingReview = _reviews.firstWhere(
-      (review) => review.userId == userId && 
-                  review.sellerId == sellerId &&
-                  review.createdAt.isAfter(DateTime.now().subtract(const Duration(days: 30))),
-      orElse: () => Review(
-        id: '',
-        userId: '',
-        sellerId: '',
-        rating: 0,
-        type: ReviewType.seller,
-        status: ReviewStatus.pending,
-        createdAt: DateTime.now(),
-        isVerified: false,
-        pointsEarned: 0,
-      ),
-    );
-    
-    return existingReview.id.isEmpty; // No recent review found
+  // Check if user can review a seller (delegates to service)
+  Future<bool> canUserReviewSeller({
+    required String userId,
+    required String sellerId,
+    required ReviewType type,
+    String? offerId,
+  }) async {
+    try {
+      return await _reviewService.canUserReview(
+        userId: userId,
+        sellerId: sellerId,
+        type: type,
+        offerId: offerId,
+      );
+    } catch (e) {
+      debugPrint('canUserReviewSeller error: $e');
+      return false;
+    }
   }
 
   // Check if user has interacted with seller (for verification)
@@ -141,15 +138,18 @@ class ReviewsProvider extends ChangeNotifier {
       _setLoading(true);
       _clearError();
 
+      debugPrint("Reloading");
       // Cancel existing subscription if any
       await _reviewSubscriptions[sellerId]?.cancel();
       await _summarySubscriptions[sellerId]?.cancel();
+
 
       // Subscribe to reviews stream
       _reviewSubscriptions[sellerId] = _reviewService
           .getSellerReviews(sellerId)
           .listen(
             (reviews) {
+              debugPrint("Reviews found: ${reviews.length}");
               _sellerReviews[sellerId] = reviews;
               notifyListeners();
             },

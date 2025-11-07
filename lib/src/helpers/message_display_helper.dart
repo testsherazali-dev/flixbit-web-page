@@ -1,9 +1,14 @@
+import 'package:flixbit/src/helpers/format_helper.dart';
+import 'package:flixbit/src/models/reward_model.dart';
 import 'package:flixbit/src/models/wallet_models.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../config/points_config.dart';
+import '../models/reward_redemption_model.dart';
+import '../providers/reward_provider.dart';
 import '../res/app_colors.dart';
 import '../res/apptextstyles.dart';
 import '../routes/router_enum.dart';
@@ -190,54 +195,56 @@ class DisplayMessageHelper {
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.darkBgColor,
         title: Text(AppLocalizations.of(context)!.filterTransactions, style: AppTextStyles.headingTextStyle3,),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(AppLocalizations.of(context)!.transactionType, style: AppTextStyles.bodyTextStyle,),
-                Wrap(
-                  spacing: 8,
-                  children: TransactionType.values.map((type) {
-                    return ChoiceChip(
-                        label: Text(type.toString().split('.').last),
-                        selected: selectedType == type,
-                        onSelected: (val){
-                          onTransactionTypeSelected(val, type);
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(AppLocalizations.of(context)!.transactionType, style: AppTextStyles.bodyTextStyle,),
+                  Wrap(
+                    spacing: 8,
+                    children: TransactionType.values.map((type) {
+                      return ChoiceChip(
+                          label: Text(type.toString().split('.').last),
+                          selected: selectedType == type,
+                          onSelected: (val){
+                            onTransactionTypeSelected(val, type);
+                            Navigator.pop(context);
+                          }
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+          
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(AppLocalizations.of(context)!.source, style: AppTextStyles.bodyTextStyle,),
+                  Wrap(
+                    spacing: 8,
+                    children: TransactionSource.values.map((source) {
+                      return ChoiceChip(
+                        label: Text(source.toString().split('.').last),
+                        selected: selectedSource == source,
+                        onSelected: (selected) {
+                          onTransactionSourceSelected(selected, source);
                           Navigator.pop(context);
-                        }
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(AppLocalizations.of(context)!.source, style: AppTextStyles.bodyTextStyle,),
-                Wrap(
-                  spacing: 8,
-                  children: TransactionSource.values.map((source) {
-                    return ChoiceChip(
-                      label: Text(source.toString().split('.').last),
-                      selected: selectedSource == source,
-                      onSelected: (selected) {
-                        onTransactionSourceSelected(selected, source);
-                        Navigator.pop(context);
-                      },
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-
-          ],
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+          
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -250,6 +257,161 @@ class DisplayMessageHelper {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(AppLocalizations.of(context)!.close),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  //Reward page dialogs
+  static void showRedemptionDialog(BuildContext context, {required Reward reward, required VoidCallback onRedeemRewardConfirmed}) {
+    final rewardProvider = context.read<RewardProvider>();
+    final newBalance = rewardProvider.userBalance - reward.pointsCost;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBgColor,
+        title: Text(
+          'Confirm Redemption',
+          style: AppTextStyles.subHeadingTextStyle,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            Text(
+              'Are you sure you want to redeem "${reward.title}"?',
+              style: AppTextStyles.smallTextStyle,
+              textAlign: TextAlign.center,
+            ),
+
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.darkBgColor.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                spacing: 8,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Current Balance:', style: AppTextStyles.smallTextStyle),
+                      Text('${rewardProvider.userBalance} points', style: AppTextStyles.smallTextStyle),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Cost:', style: AppTextStyles.smallTextStyle),
+                      Text('-${reward.pointsCost} points', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.errorColor)),
+                    ],
+                  ),
+                  const Divider(color: AppColors.darkGreyColor),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('New Balance:', style: AppTextStyles.smallBoldTextStyle),
+                      Text('$newBalance points', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.primaryColor)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => context.pop(),
+            child: Text(
+              'Cancel',
+              style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: onRedeemRewardConfirmed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryColor,
+              foregroundColor: AppColors.whiteColor,
+            ),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  static void showRedemptionSuccess(BuildContext context, {required RewardRedemption redemption,required Reward reward}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBgColor,
+        title: Row(
+          spacing: 8,
+          children: [
+            Icon(Icons.check_circle, color: AppColors.successColor, size: 24,),
+            Text('Redemption Successful!', style: AppTextStyles.subHeadingTextStyle,),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            Text(
+              'You have successfully redeemed "${reward.title}"!',
+              style: AppTextStyles.smallTextStyle,
+              textAlign: TextAlign.center,
+            ),
+
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.primaryColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.primaryColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Column(
+                spacing: 8,
+                children: [
+                  Text(
+                    'Your Redemption Code',
+                    style: AppTextStyles.smallBoldTextStyle.copyWith(
+                      color: AppColors.primaryColor,
+                    ),
+                  ),
+                  Text(
+                    redemption.redemptionCode,
+                    style: AppTextStyles.headingTextStyle.copyWith(
+                      color: AppColors.primaryColor,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  if (redemption.expiresAt != null)
+                    Text('Expires: ${FormattingHelper.getRewardFormattedDate(redemption.expiresAt!)}', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,),),
+                ],
+              ),
+            ),
+
+            if (reward.rewardType == RewardType.digital)
+              Text('Show this code to the merchant to redeem your reward.', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,), textAlign: TextAlign.center,),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              context.pop();
+              context.pop(); // Go back to rewards page
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryColor,
+              foregroundColor: AppColors.whiteColor,
+            ),
+            child: const Text('View My Rewards'),
           ),
         ],
       ),

@@ -49,6 +49,7 @@ class _RatingWidgetState extends State<RatingWidget> {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -57,23 +58,13 @@ class _RatingWidgetState extends State<RatingWidget> {
               onTap: widget.isInteractive ? () => _onStarTapped(index + 1) : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                child: Icon(
-                  _getStarIcon(index),
-                  size: widget.size,
-                  color: _getStarColor(index),
-                ),
+                child: Icon(_getStarIcon(index), size: widget.size, color: _getStarColor(index),),
               ),
             );
           }),
         ),
         if (widget.showLabel && widget.label != null) ...[
-          const SizedBox(width: 8),
-          Text(
-            widget.label!,
-            style: AppTextStyles.smallTextStyle.copyWith(
-              color: AppColors.unSelectedGreyColor,
-            ),
-          ),
+          Text(widget.label!, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
         ],
       ],
     );
@@ -132,31 +123,20 @@ class RatingDisplayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
-        RatingWidget(
-          initialRating: rating,
-          size: size,
-          showLabel: false,
+        Row(
+          spacing: 4,
+          children: [
+            RatingWidget(initialRating: rating, size: size, showLabel: false,),
+            Text(rating.toStringAsFixed(1), style: AppTextStyles.smallTextStyle.copyWith(fontWeight: FontWeight.w600, color: AppColors.whiteColor,),),
+            if (showReviewCount && totalReviews > 0) ...[
+              Text('($totalReviews)', style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
+            ],
+          ],
         ),
-        const SizedBox(width: 4),
-        Text(
-          rating.toStringAsFixed(1),
-          style: AppTextStyles.smallTextStyle.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.whiteColor,
-          ),
-        ),
-        if (showReviewCount && totalReviews > 0) ...[
-          const SizedBox(width: 4),
-          Text(
-            '($totalReviews)',
-            style: AppTextStyles.captionTextStyle.copyWith(
-              color: AppColors.unSelectedGreyColor,
-            ),
-          ),
-        ],
+
         if (showBadges && badges.isNotEmpty) ...[
-          const SizedBox(width: 8),
           ...badges.take(2).map((badge) => Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Container(
@@ -164,18 +144,9 @@ class RatingDisplayWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primaryColor.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.primaryColor.withValues(alpha: 0.5),
-                  width: 1,
-                ),
+                border: Border.all(color: AppColors.primaryColor.withValues(alpha: 0.5), width: 1,),
               ),
-              child: Text(
-                badge,
-                style: AppTextStyles.captionTextStyle.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 10,
-                ),
-              ),
+              child: Text(badge, style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.primaryColor, fontSize: 10,),),
             ),
           )),
         ],
@@ -203,12 +174,7 @@ class RatingDistributionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Rating Distribution',
-          style: AppTextStyles.smallTextStyle.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text('Rating Distribution', style: AppTextStyles.smallTextStyle.copyWith(fontWeight: FontWeight.w600,),),
         const SizedBox(height: 8),
         ...List.generate(5, (index) {
           final rating = 5 - index;
@@ -218,37 +184,25 @@ class RatingDistributionWidget extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(
+              spacing: 8,
               children: [
-                Text(
-                  '$rating',
-                  style: AppTextStyles.captionTextStyle.copyWith(
-                    color: AppColors.unSelectedGreyColor,
-                  ),
+                Row(
+                  spacing: 4,
+                  children: [
+                    Text('$rating', style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
+                    const Icon(Icons.star, size: 12, color: AppColors.primaryColor,),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.star,
-                  size: 12,
-                  color: AppColors.primaryColor,
-                ),
-                const SizedBox(width: 8),
+
                 Expanded(
                   child: LinearProgressIndicator(
                     value: percentage / 100,
                     backgroundColor: AppColors.cardBgColor,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primaryColor.withValues(alpha: 0.3),
-                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryColor.withValues(alpha: 0.3),),
                     minHeight: 6,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '$count',
-                  style: AppTextStyles.captionTextStyle.copyWith(
-                    color: AppColors.unSelectedGreyColor,
-                  ),
-                ),
+                Text('$count', style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
               ],
             ),
           );

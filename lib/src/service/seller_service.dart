@@ -16,4 +16,17 @@ class SellerService {
 
     return result;
   }
+
+  static Future<Seller?> getSellerByID({required String sellerID})async {
+    try{
+      DocumentSnapshot  doc = await FirebaseFirestore.instance.collection(FirebaseConstants.sellersCollection).doc(sellerID).get();
+      if(doc.exists){
+        return Seller.fromJson(doc.data() as Map<String,dynamic>);
+      }
+    }catch(e){
+      debugPrint("Error while creating seller account: ${e.toString()}");
+    }
+
+    return null;
+  }
 }

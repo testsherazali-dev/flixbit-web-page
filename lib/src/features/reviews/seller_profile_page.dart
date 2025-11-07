@@ -1,5 +1,8 @@
+import 'package:flixbit/src/service/seller_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../res/app_colors.dart';
 import '../../res/apptextstyles.dart';
@@ -8,16 +11,19 @@ import '../../models/review_model.dart';
 import '../../providers/reviews_provider.dart';
 import '../../service/seller_follower_service.dart';
 import '../reviews/widgets/review_card.dart';
-import 'write_review_page.dart';
+import '../../widgets/loading_widget.dart';
+import '../../routes/router_enum.dart';
 
 class SellerProfilePage extends StatefulWidget {
   final String sellerId;
   final String? verificationMethod; // For review verification
+  final String? offerId;
 
   const SellerProfilePage({
     super.key,
     required this.sellerId,
     this.verificationMethod,
+    this.offerId,
   });
 
   @override
@@ -38,9 +44,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
     super.initState();
     _reviewsProvider = context.read<ReviewsProvider>();
     // Defer loading until after the initial build is complete
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadSellerData();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_)=>_loadSellerData());
   }
 
   Future<void> _loadSellerData() async {
@@ -52,7 +56,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
       (s) => s.id == widget.sellerId,
       orElse: () => Seller(
         id: widget.sellerId,
-        name: 'Unknown Seller',
+        name: '',
         category: 'Unknown',
         isVerified: false,
         isActive: true,
@@ -78,13 +82,9 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
+      return const Scaffold(
         backgroundColor: AppColors.darkBgColor,
-        body: const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.primaryColor,
-          ),
-        ),
+        body: LoadingWidget(),
       );
     }
 
@@ -94,17 +94,10 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 16,
             children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: AppColors.unSelectedGreyColor,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Seller not found',
-                style: AppTextStyles.headingTextStyle3,
-              ),
+              const Icon(Icons.error_outline, size: 64, color: AppColors.unSelectedGreyColor,),
+              Text('Seller not found', style: AppTextStyles.headingTextStyle3,),
             ],
           ),
         ),
@@ -120,10 +113,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
             expandedHeight: 200,
             pinned: true,
             backgroundColor: AppColors.darkBgColor,
-            leading: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back, color: Colors.white),
-            ),
+            leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back, color: Colors.white)),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -139,86 +129,45 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                 child: SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        // Seller logo/avatar
-                        Row(
-                          children: [
-                            Container(
-                              width: 80,
-                              height: 80,
-                              decoration: BoxDecoration(
-                                color: AppColors.whiteColor.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(40),
-                                border: Border.all(
-                                  color: AppColors.whiteColor.withValues(alpha: 0.3),
-                                  width: 2,
-                                ),
-                              ),
-                              child: _seller!.logoUrl != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(40),
-                                      child: Image.network(
-                                        _seller!.logoUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return const Icon(
-                                            Icons.business,
-                                            color: AppColors.whiteColor,
-                                            size: 40,
-                                          );
-                                        },
-                                      ),
-                                    )
-                                  : const Icon(
-                                      Icons.business,
-                                      color: AppColors.whiteColor,
-                                      size: 40,
-                                    ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _seller!.name,
-                                    style: AppTextStyles.headingTextStyle3.copyWith(
-                                      color: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _seller!.category,
-                                    style: AppTextStyles.bodyTextStyle.copyWith(
-                                      color: AppColors.whiteColor.withValues(alpha: 0.8),
-                                    ),
-                                  ),
-                                  if (_seller!.location != null) ...[
-                                    const SizedBox(height: 2),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.location_on,
-                                          size: 16,
-                                          color: AppColors.whiteColor,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          _seller!.location!,
-                                          style: AppTextStyles.smallTextStyle.copyWith(
-                                            color: AppColors.whiteColor.withValues(alpha: 0.8),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: AppColors.whiteColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(40),
+                            border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.3), width: 2,),),
+                          child: _seller!.logoUrl != null
+                              ? ClipRRect(
+                            borderRadius: BorderRadius.circular(40),
+                            child: CachedNetworkImage(imageUrl: _seller!.logoUrl!, fit: BoxFit.cover, errorWidget: (context, error, stackTrace) => const Icon(Icons.business, color: AppColors.whiteColor, size: 40,),),)
+                              : const Icon(Icons.business, color: AppColors.whiteColor, size: 40,),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            spacing: 4,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              FutureBuilder(future: SellerService.getSellerByID(sellerID: _seller!.id), builder: (_, snapshot){
+                                if(snapshot.hasData && snapshot.requireData != null){
+                                  return Text(snapshot.requireData!.name, style: AppTextStyles.headingTextStyle3.copyWith(color: AppColors.whiteColor,),);
+                                }
+                                return SizedBox();
+                              }),
+                              Text(_seller!.category, style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.whiteColor.withValues(alpha: 0.8),),),
+                              if (_seller!.location != null) ...[
+                                Row(
+                                  spacing: 4,
+                                  children: [
+                                    const Icon(Icons.location_on, size: 16, color: AppColors.whiteColor,),
+                                    Text(_seller!.location!, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.whiteColor.withValues(alpha: 0.8),),),
                                   ],
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -228,12 +177,12 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
             ),
           ),
 
-          // Content
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 24,
                 children: [
                   // Rating Summary
                   if (_reviewSummary != null) ...[
@@ -243,28 +192,34 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                       ratingDistribution: _reviewSummary!.ratingDistribution,
                       badges: _reviewSummary!.badges,
                     ),
-                    const SizedBox(height: 24),
                   ],
 
-                  // Action Buttons
                   Row(
+                    spacing: 12,
                     children: [
                       Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () => _navigateToWriteReview(),
-                          icon: const Icon(Icons.star, size: 20),
-                          label: const Text('Write Review'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryColor,
-                            foregroundColor: AppColors.whiteColor,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                        child: FutureBuilder<bool>(
+                          future: _reviewsProvider.canUserReviewSeller(
+                            userId: FirebaseAuth.instance.currentUser?.uid ?? '',
+                            sellerId: widget.sellerId,
+                            type: ReviewType.seller,
                           ),
+                          builder: (context, snapshot) {
+                            final canReview = snapshot.data ?? false;
+                            return ElevatedButton.icon(
+                              onPressed: canReview ? () => _navigateToWriteReview() : null,
+                              icon: const Icon(Icons.star, size: 20),
+                              label: const Text('Write Review'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryColor,
+                                foregroundColor: AppColors.whiteColor,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                            );
+                          },
                         ),
                       ),
-                      const SizedBox(width: 12),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: _isFollowingLoading ? null : () => _toggleFollow(),
@@ -275,54 +230,34 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                           ),
                           label: Text(
                             _isFollowing ? 'Following (${_seller!.followersCount})' : 'Follow (${_seller!.followersCount})',
-                            style: TextStyle(
-                              color: _isFollowing ? Colors.red : AppColors.primaryColor,
-                            ),
+                            style: TextStyle(color: _isFollowing ? Colors.red : AppColors.primaryColor),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _isFollowing ? Colors.red : AppColors.primaryColor,
-                            side: BorderSide(
-                              color: _isFollowing ? Colors.red : AppColors.primaryColor,
-                            ),
+                            side: BorderSide(color: _isFollowing ? Colors.red : AppColors.primaryColor),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 24),
 
                   // Seller Description
                   if (_seller!.description != null && _seller!.description!.isNotEmpty) ...[
-                    Text(
-                      'About',
-                      style: AppTextStyles.subHeadingTextStyle,
-                    ),
+                    Text('About', style: AppTextStyles.subHeadingTextStyle,),
                     const SizedBox(height: 8),
-                    Text(
-                      _seller!.description!,
-                      style: AppTextStyles.bodyTextStyle,
-                    ),
-                    const SizedBox(height: 24),
+                    Text(_seller!.description!, style: AppTextStyles.bodyTextStyle,),
                   ],
 
                   // Contact Information
                   if (_seller!.phone != null || _seller!.email != null || _seller!.website != null) ...[
-                    Text(
-                      'Contact Information',
-                      style: AppTextStyles.subHeadingTextStyle,
-                    ),
+                    Text('Contact Information', style: AppTextStyles.subHeadingTextStyle,),
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.cardBgColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      decoration: BoxDecoration(color: AppColors.cardBgColor, borderRadius: BorderRadius.circular(12),),
                       child: Column(
                         children: [
                           if (_seller!.phone != null)
@@ -334,17 +269,12 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
                   ],
 
-                  // Reviews Section
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Reviews (${_reviews.length})',
-                        style: AppTextStyles.subHeadingTextStyle,
-                      ),
+                      Text('Reviews (${_reviews.length})', style: AppTextStyles.subHeadingTextStyle,),
                       TextButton(
                         onPressed: () => _showAllReviews(),
                         child: const Text('View All'),
@@ -358,24 +288,11 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                       padding: const EdgeInsets.all(32),
                       child: Column(
                         children: [
-                          const Icon(
-                            Icons.reviews,
-                            size: 64,
-                            color: AppColors.unSelectedGreyColor,
-                          ),
+                          const Icon(Icons.reviews, size: 64, color: AppColors.unSelectedGreyColor,),
                           const SizedBox(height: 16),
-                          Text(
-                            'No reviews yet',
-                            style: AppTextStyles.bodyTextStyle.copyWith(
-                              color: AppColors.unSelectedGreyColor,
-                            ),
-                          ),
+                          Text('No reviews yet', style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
                           const SizedBox(height: 8),
-                          Text(
-                            'Be the first to review this seller!',
-                            style: AppTextStyles.smallTextStyle.copyWith(
-                              color: AppColors.unSelectedGreyColor,
-                            ),
+                          Text('Be the first to review this seller!', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
                           ),
                         ],
                       ),
@@ -398,33 +315,25 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
+        spacing: 12,
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: AppColors.primaryColor,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTextStyles.bodyTextStyle,
-            ),
-          ),
+          Icon(icon, size: 20, color: AppColors.primaryColor,),
+          Expanded(child: Text(text, style: AppTextStyles.bodyTextStyle,),),
         ],
       ),
     );
   }
 
   void _navigateToWriteReview() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => WriteReviewPage(
-          sellerId: widget.sellerId,
-          sellerName: _seller!.name,
-          verificationMethod: widget.verificationMethod,
-        ),
-      ),
+    context.push(
+      RouterEnum.writeReviewView.routeName,
+      extra: {
+        'sellerId': widget.sellerId,
+        'sellerName': _seller!.name,
+        'verificationMethod': widget.verificationMethod,
+        'offerId': widget.offerId,
+        'reviewType': ReviewType.seller,
+      },
     );
   }
 
@@ -478,14 +387,18 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
     }
   }
 
-  void _showAllReviews() {
-    // TODO: Navigate to all reviews page
-    ScaffoldMessenger.of(context).showSnackBar(
+  void _showAllReviews() async{
+    await _reviewsProvider.loadReviewsForSeller(widget.sellerId);
+    _reviews = _reviewsProvider.getReviewsForSeller(widget.sellerId);
+    _reviewSummary = _reviewsProvider.getReviewSummaryForSeller(widget.sellerId);
+    debugPrint("Ont ap");
+    setState(() {});
+    /*ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('All reviews page coming soon!'),
         backgroundColor: AppColors.primaryColor,
       ),
-    );
+    );*/
   }
 
   void _showReviewDetails(Review review) {
@@ -501,6 +414,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
             children: [
               Center(
                 child: Container(
@@ -512,12 +426,7 @@ class _SellerProfilePageState extends State<SellerProfilePage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Review Details',
-                style: AppTextStyles.headingTextStyle3,
-              ),
-              const SizedBox(height: 16),
+              Text('Review Details', style: AppTextStyles.headingTextStyle3,),
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,

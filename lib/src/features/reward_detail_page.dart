@@ -1,3 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flixbit/src/helpers/format_helper.dart';
+import 'package:flixbit/src/helpers/message_display_helper.dart';
+import 'package:flixbit/src/widgets/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -60,11 +64,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
       backgroundColor: AppColors.darkBgColor,
       body: SafeArea(
         child: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryColor,
-                ),
-              )
+            ? LoadingWidget()
             : _error != null
                 ? _buildErrorState()
                 : _reward != null
@@ -80,16 +80,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 16,
         children: [
-          Icon(
-            Icons.error_outline,
-            color: AppColors.errorColor,
-            size: 48,
-          ),
-          Text(
-            _error!,
-            style: AppTextStyles.subHeadingTextStyle,
-            textAlign: TextAlign.center,
-          ),
+          Icon(Icons.error_outline, color: AppColors.errorColor, size: 48,),
+          Text(_error!, style: AppTextStyles.subHeadingTextStyle, textAlign: TextAlign.center,),
           ElevatedButton(
             onPressed: () {
               setState(() {
@@ -111,20 +103,9 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 16,
         children: [
-          Icon(
-            Icons.card_giftcard_outlined,
-            color: AppColors.lightGreyColor,
-            size: 48,
-          ),
-          Text(
-            'Reward not found',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
-          Text(
-            'This reward may have been removed or is no longer available.',
-            style: AppTextStyles.smallTextStyle,
-            textAlign: TextAlign.center,
-          ),
+          Icon(Icons.card_giftcard_outlined, color: AppColors.lightGreyColor, size: 48,),
+          Text('Reward not found', style: AppTextStyles.subHeadingTextStyle,),
+          Text('This reward may have been removed or is no longer available.', style: AppTextStyles.smallTextStyle, textAlign: TextAlign.center,),
           ElevatedButton(
             onPressed: () => context.pop(),
             child: const Text('Go Back'),
@@ -143,34 +124,26 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
 
         return Column(
           children: [
-            // Header
             _buildHeader(),
             
-            // Content
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   spacing: 24,
                   children: [
-                    // Image and basic info
                     _buildImageAndInfo(),
                     
-                    // Description
                     _buildDescription(),
                     
-                    // Terms and conditions
                     if (_reward!.termsAndConditions.isNotEmpty)
                       _buildTermsAndConditions(),
                     
-                    // Delivery info (for physical rewards)
                     if (_reward!.deliveryInfo != null)
                       _buildDeliveryInfo(),
                     
-                    // Stock and availability
                     _buildAvailabilityInfo(),
                     
-                    // Redemption limit info
                     if (_reward!.maxRedemptionsPerUser != null)
                       _buildRedemptionLimitInfo(rewardProvider),
                   ],
@@ -178,7 +151,6 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
               ),
             ),
             
-            // Bottom action bar
             _buildBottomActionBar(canRedeem, rewardProvider),
           ],
         );
@@ -193,19 +165,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         children: [
           IconButton(
             onPressed: () => context.pop(),
-            icon: const Icon(
-              Icons.arrow_back,
-              color: AppColors.whiteColor,
-              size: 24,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              'Reward Details',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.subHeadingTextStyle,
-            ),
-          ),
+            icon: const Icon(Icons.arrow_back, color: AppColors.whiteColor, size: 24,),),
+          Expanded(child: Text('Reward Details', textAlign: TextAlign.center, style: AppTextStyles.subHeadingTextStyle,),),
           const SizedBox(width: 48), // Balance the back button
         ],
       ),
@@ -233,11 +194,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: _reward!.imageUrl != null
-                  ? Image.network(
-                      _reward!.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _buildPlaceholderImage(),
-                    )
+                  ? CachedNetworkImage(imageUrl: _reward!.imageUrl!, fit: BoxFit.cover, errorWidget: (context, error, stackTrace) => _buildPlaceholderImage(),)
                   : _buildPlaceholderImage(),
             ),
           ),
@@ -325,14 +282,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(
-            'Description',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
-          Text(
-            _reward!.description,
-            style: AppTextStyles.smallTextStyle,
-          ),
+          Text('Description', style: AppTextStyles.subHeadingTextStyle,),
+          Text(_reward!.description, style: AppTextStyles.smallTextStyle,),
         ],
       ),
     );
@@ -349,10 +300,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(
-            'Terms & Conditions',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
+          Text('Terms & Conditions', style: AppTextStyles.subHeadingTextStyle,),
           ...(_reward!.termsAndConditions.map((term) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
@@ -362,17 +310,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
                   margin: const EdgeInsets.only(top: 6, right: 8),
                   width: 4,
                   height: 4,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primaryColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    term,
-                    style: AppTextStyles.smallTextStyle,
-                  ),
-                ),
+                  decoration: const BoxDecoration(color: AppColors.primaryColor, shape: BoxShape.circle,),),
+                Expanded(child: Text(term, style: AppTextStyles.smallTextStyle,),),
               ],
             ),
           ))),
@@ -394,10 +333,7 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(
-            'Delivery Information',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
+          Text('Delivery Information', style: AppTextStyles.subHeadingTextStyle,),
           if (deliveryInfo.estimatedDays != null)
             _buildInfoRow('Estimated Delivery', '${deliveryInfo.estimatedDays} days'),
           if (deliveryInfo.shippingCost != null)
@@ -414,23 +350,17 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
   Widget _buildAvailabilityInfo() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBgColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: AppColors.cardBgColor, borderRadius: BorderRadius.circular(12),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(
-            'Availability',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
+          Text('Availability', style: AppTextStyles.subHeadingTextStyle,),
           _buildInfoRow('Status', _reward!.stockStatus),
           _buildInfoRow('Stock Available', '${_reward!.stockQuantity} items'),
           _buildInfoRow('Total Redemptions', '${_reward!.redemptionCount}'),
           if (_reward!.expiryDate != null)
-            _buildInfoRow('Expires', _formatDate(_reward!.expiryDate!)),
+            _buildInfoRow('Expires', FormattingHelper.getRewardFormattedDate(_reward!.expiryDate!)),
         ],
       ),
     );
@@ -442,18 +372,12 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBgColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: AppColors.cardBgColor, borderRadius: BorderRadius.circular(12),),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(
-            'Redemption Limit',
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
+          Text('Redemption Limit', style: AppTextStyles.subHeadingTextStyle,),
           _buildInfoRow('Your Redemptions', '$userCount / $limit'),
           if (userCount >= limit)
             Container(
@@ -461,26 +385,13 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
               decoration: BoxDecoration(
                 color: AppColors.errorColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.errorColor.withValues(alpha: 0.3),
-                ),
+                border: Border.all(color: AppColors.errorColor.withValues(alpha: 0.3),),
               ),
               child: Row(
+                spacing: 8,
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: AppColors.errorColor,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'You have reached the maximum redemption limit for this reward.',
-                      style: AppTextStyles.smallTextStyle.copyWith(
-                        color: AppColors.errorColor,
-                      ),
-                    ),
-                  ),
+                  Icon(Icons.info_outline, color: AppColors.errorColor, size: 20,),
+                  Expanded(child: Text('You have reached the maximum redemption limit for this reward.', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.errorColor,),),),
                 ],
               ),
             ),
@@ -494,66 +405,33 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.cardBgColor,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.darkGreyColor.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
+        border: Border(top: BorderSide(color: AppColors.darkGreyColor.withValues(alpha: 0.3), width: 1,),),
       ),
       child: Column(
         spacing: 12,
         children: [
-          // Balance info
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Your Balance:',
-                style: AppTextStyles.smallTextStyle,
-              ),
-              Text(
-                '${rewardProvider.userBalance} points',
-                style: AppTextStyles.smallBoldTextStyle.copyWith(
-                  color: AppColors.primaryColor,
-                ),
-              ),
+              Text('Your Balance:', style: AppTextStyles.smallTextStyle,),
+              Text('${rewardProvider.userBalance} points', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.primaryColor,),),
             ],
           ),
-          
-          // Redeem button
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: canRedeem ? () => _showRedemptionDialog() : null,
+              onPressed: canRedeem ? () => DisplayMessageHelper.showRedemptionDialog(context, reward: _reward!, onRedeemRewardConfirmed: _redeemReward) : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: canRedeem 
-                    ? AppColors.primaryColor 
-                    : AppColors.darkGreyColor,
+                backgroundColor: canRedeem ? AppColors.primaryColor : AppColors.darkGreyColor,
                 foregroundColor: AppColors.whiteColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: _isRedeeming
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        color: AppColors.whiteColor,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(
-                      _getButtonText(canRedeem, rewardProvider),
-                      style: AppTextStyles.subHeadingTextStyle.copyWith(
-                        color: canRedeem 
-                            ? AppColors.whiteColor 
-                            : AppColors.lightGreyColor,
-                      ),
-                    ),
+                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: AppColors.whiteColor, strokeWidth: 2,),)
+                  : Text(_getButtonText(canRedeem, rewardProvider), style: AppTextStyles.subHeadingTextStyle.copyWith(color: canRedeem ? AppColors.whiteColor : AppColors.lightGreyColor,),),
             ),
           ),
         ],
@@ -565,16 +443,8 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.smallTextStyle.copyWith(
-            color: AppColors.lightGreyColor,
-          ),
-        ),
-        Text(
-          value,
-          style: AppTextStyles.smallTextStyle,
-        ),
+        Text(label, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,),),
+        Text(value, style: AppTextStyles.smallTextStyle,),
       ],
     );
   }
@@ -591,98 +461,13 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Icon(
-        _getCategoryIcon(_reward!.category),
-        color: AppColors.whiteColor,
-        size: 80,
-      ),
+      child: Icon(_getCategoryIcon(_reward!.category), color: AppColors.whiteColor, size: 80,),
     );
   }
 
-  void _showRedemptionDialog() {
-    final rewardProvider = context.read<RewardProvider>();
-    final newBalance = rewardProvider.userBalance - _reward!.pointsCost;
-    
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBgColor,
-        title: Text(
-          'Confirm Redemption',
-          style: AppTextStyles.subHeadingTextStyle,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            Text(
-              'Are you sure you want to redeem "${_reward!.title}"?',
-              style: AppTextStyles.smallTextStyle,
-              textAlign: TextAlign.center,
-            ),
-            
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.darkBgColor.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                spacing: 8,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Current Balance:', style: AppTextStyles.smallTextStyle),
-                      Text('${rewardProvider.userBalance} points', style: AppTextStyles.smallTextStyle),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Cost:', style: AppTextStyles.smallTextStyle),
-                      Text('-${_reward!.pointsCost} points', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.errorColor)),
-                    ],
-                  ),
-                  const Divider(color: AppColors.darkGreyColor),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('New Balance:', style: AppTextStyles.smallBoldTextStyle),
-                      Text('$newBalance points', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.primaryColor)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: Text(
-              'Cancel',
-              style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              context.pop();
-              _redeemReward();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColor,
-              foregroundColor: AppColors.whiteColor,
-            ),
-            child: const Text('Confirm'),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   Future<void> _redeemReward() async {
-    // Check if physical reward requires address
     if (_reward!.deliveryInfo?.requiresAddress == true) {
       await _collectDeliveryAddress();
     } else {
@@ -716,13 +501,13 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
       );
       
       if (redemption != null && mounted) {
-        _showRedemptionSuccess(redemption);
+        DisplayMessageHelper.showRedemptionSuccess(context, redemption: redemption, reward: _reward!);
       } else if (mounted) {
-        _showError('Failed to redeem reward. Please try again.');
+        DisplayMessageHelper.showSnackbarMessage(context, title: 'Failed to redeem reward. Please try again.', backgroundColor: AppColors.errorColor);
       }
     } catch (e) {
       if (mounted) {
-        _showError('Error: ${e.toString()}');
+        DisplayMessageHelper.showSnackbarMessage(context, title: 'Error: ${e.toString()}', backgroundColor: AppColors.errorColor);
       }
     } finally {
       if (mounted) {
@@ -731,108 +516,6 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     }
   }
 
-  void _showRedemptionSuccess(RewardRedemption redemption) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBgColor,
-        title: Row(
-          children: [
-            Icon(
-              Icons.check_circle,
-              color: AppColors.successColor,
-              size: 24,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Redemption Successful!',
-              style: AppTextStyles.subHeadingTextStyle,
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: [
-            Text(
-              'You have successfully redeemed "${_reward!.title}"!',
-              style: AppTextStyles.smallTextStyle,
-              textAlign: TextAlign.center,
-            ),
-            
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.primaryColor.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Column(
-                spacing: 8,
-                children: [
-                  Text(
-                    'Your Redemption Code',
-                    style: AppTextStyles.smallBoldTextStyle.copyWith(
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
-                  Text(
-                    redemption.redemptionCode,
-                    style: AppTextStyles.headingTextStyle.copyWith(
-                      color: AppColors.primaryColor,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  if (redemption.expiresAt != null)
-                    Text(
-                      'Expires: ${_formatDate(redemption.expiresAt!)}',
-                      style: AppTextStyles.smallTextStyle.copyWith(
-                        color: AppColors.lightGreyColor,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            
-            if (_reward!.rewardType == RewardType.digital)
-              Text(
-                'Show this code to the merchant to redeem your reward.',
-                style: AppTextStyles.smallTextStyle.copyWith(
-                  color: AppColors.lightGreyColor,
-                ),
-                textAlign: TextAlign.center,
-              ),
-          ],
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              context.pop();
-              context.pop(); // Go back to rewards page
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColor,
-              foregroundColor: AppColors.whiteColor,
-            ),
-            child: const Text('View My Rewards'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.errorColor,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
 
   String _getButtonText(bool canRedeem, RewardProvider rewardProvider) {
     if (!_reward!.canBeRedeemed) return 'Unavailable';
@@ -928,7 +611,4 @@ class _RewardDetailPageState extends State<RewardDetailPage> {
     }
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
 }

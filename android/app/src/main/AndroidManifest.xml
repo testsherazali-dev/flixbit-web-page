@@ -40,7 +40,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!-- Handles https://flixbit.app/referral?code=XXX -->
-                <data android:scheme="https" android:host="flixbit.app" android:pathPrefix="/referral" />
+                <data android:scheme="https" android:host="flixbit101.com" android:pathPrefix="/referral" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

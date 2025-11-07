@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flixbit/src/helpers/format_helper.dart';
+import 'package:flixbit/src/widgets/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -26,9 +28,7 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
     _userId = FirebaseAuth.instance.currentUser?.uid;
     
     if (_userId != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<NotificationProvider>().initialize(_userId!);
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_)=>context.read<NotificationProvider>().initialize(_userId!));
     }
   }
 
@@ -45,10 +45,8 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             _buildHeader(),
             
-            // Tab bar
             _buildTabBar(),
             
             // Tab content
@@ -74,30 +72,15 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
         children: [
           IconButton(
             onPressed: () => context.pop(),
-            icon: const Icon(
-              Icons.arrow_back,
-              color: AppColors.whiteColor,
-              size: 24,
-            ),
+            icon: const Icon(Icons.arrow_back, color: AppColors.whiteColor, size: 24,),
           ),
-          Expanded(
-            child: Text(
-              'Notifications',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.subHeadingTextStyle,
-            ),
-          ),
+          Expanded(child: Text('Notifications', textAlign: TextAlign.center, style: AppTextStyles.subHeadingTextStyle,),),
           Consumer<NotificationProvider>(
             builder: (context, provider, child) {
               if (provider.unreadCount > 0) {
                 return TextButton(
                   onPressed: () => provider.markAllAsRead(),
-                  child: Text(
-                    'Mark All Read',
-                    style: AppTextStyles.smallTextStyle.copyWith(
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
+                  child: Text('Mark All Read', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.primaryColor,),),
                 );
               }
               return const SizedBox(width: 48); // Balance the back button
@@ -111,16 +94,9 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
   Widget _buildTabBar() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBgColor,
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(color: AppColors.cardBgColor, borderRadius: BorderRadius.circular(8),),
       child: TabBar(
         controller: _tabController,
-       /* indicator: BoxDecoration(
-          color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(8),
-        ),*/
         labelColor: AppColors.whiteColor,
         unselectedLabelColor: AppColors.lightGreyColor,
         labelStyle: AppTextStyles.smallBoldTextStyle,
@@ -138,18 +114,8 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
                       const SizedBox(width: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.errorColor,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${provider.unreadCount}',
-                          style: AppTextStyles.smallTextStyle.copyWith(
-                            color: AppColors.whiteColor,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        decoration: BoxDecoration(color: AppColors.errorColor, borderRadius: BorderRadius.circular(10),),
+                        child: Text('${provider.unreadCount}', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.whiteColor, fontSize: 10, fontWeight: FontWeight.bold,),),
                       ),
                     ],
                   ],
@@ -166,19 +132,11 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
     return Consumer<NotificationProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
-          );
+          return LoadingWidget();
         }
 
         if (provider.allNotifications.isEmpty) {
-          return _buildEmptyState(
-            icon: Icons.notifications_none,
-            title: 'No notifications yet',
-            subtitle: 'You\'ll see your notifications here when they arrive.',
-          );
+          return _buildEmptyState(icon: Icons.notifications_none, title: 'No notifications yet', subtitle: 'You\'ll see your notifications here when they arrive.',);
         }
 
         return RefreshIndicator(
@@ -187,10 +145,7 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: provider.allNotifications.length,
-            itemBuilder: (context, index) {
-              final notification = provider.allNotifications[index];
-              return _buildNotificationCard(notification);
-            },
+            itemBuilder: (context, index) => _buildNotificationCard(provider.allNotifications[index]),
           ),
         );
       },
@@ -201,19 +156,11 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
     return Consumer<NotificationProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
-          );
+          return LoadingWidget();
         }
 
         if (provider.unreadNotifications.isEmpty) {
-          return _buildEmptyState(
-            icon: Icons.mark_email_read,
-            title: 'All caught up!',
-            subtitle: 'You have no unread notifications.',
-          );
+          return _buildEmptyState(icon: Icons.mark_email_read, title: 'All caught up!', subtitle: 'You have no unread notifications.',);
         }
 
         return RefreshIndicator(
@@ -222,10 +169,7 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: provider.unreadNotifications.length,
-            itemBuilder: (context, index) {
-              final notification = provider.unreadNotifications[index];
-              return _buildNotificationCard(notification);
-            },
+            itemBuilder: (context, index) => _buildNotificationCard(provider.unreadNotifications[index]),
           ),
         );
       },
@@ -238,12 +182,7 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
       decoration: BoxDecoration(
         color: AppColors.cardBgColor,
         borderRadius: BorderRadius.circular(12),
-        border: notification.isRead 
-            ? null 
-            : Border.all(
-                color: AppColors.primaryColor.withValues(alpha: 0.3),
-                width: 1,
-              ),
+        border: notification.isRead ? null : Border.all(color: AppColors.primaryColor.withValues(alpha: 0.3), width: 1,),
       ),
       child: InkWell(
         onTap: () => _handleNotificationTap(notification),
@@ -253,76 +192,40 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
           child: Row(
             spacing: 12,
             children: [
-              // Icon
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: _getNotificationColor(notification.type).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Text(
-                    notification.typeIcon,
-                    style: const TextStyle(fontSize: 20),
-                  ),
-                ),
+                decoration: BoxDecoration(color: _getNotificationColor(notification.type).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12),),
+                child: Center(child: Text(notification.typeIcon, style: const TextStyle(fontSize: 20),),),
               ),
               
-              // Content
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
                   children: [
-                    // Title and time
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            notification.title,
-                            style: AppTextStyles.bodyTextStyle.copyWith(
-                              fontWeight: notification.isRead 
-                                  ? FontWeight.normal 
-                                  : FontWeight.w600,
-                            ),
-                          ),
-                        ),
+                        Expanded(child: Text(notification.title, style: AppTextStyles.bodyTextStyle.copyWith(fontWeight: notification.isRead ? FontWeight.normal : FontWeight.w600,),),),
                         if (!notification.isRead)
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryColor,
-                              shape: BoxShape.circle,
-                            ),
+                            decoration: const BoxDecoration(color: AppColors.primaryColor, shape: BoxShape.circle,),
                           ),
                       ],
                     ),
+
+                    Text(notification.body, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,), maxLines: 2, overflow: TextOverflow.ellipsis,),
                     
-                    // Body
                     Text(
-                      notification.body,
-                      style: AppTextStyles.smallTextStyle.copyWith(
-                        color: AppColors.lightGreyColor,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    
-                    // Time
-                    Text(
-                      _formatTime(notification.createdAt),
-                      style: AppTextStyles.smallTextStyle.copyWith(
-                        color: AppColors.lightGreyColor,
-                        fontSize: 11,
-                      ),
+                      FormattingHelper.getNotificationFormattedTime(notification.createdAt),
+                      style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor, fontSize: 11,),
                     ),
                   ],
                 ),
               ),
               
-              // Action button
               if (notification.actionText != null)
                 TextButton(
                   onPressed: () => _handleNotificationTap(notification),
@@ -331,12 +234,7 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(
-                    notification.actionText!,
-                    style: AppTextStyles.smallTextStyle.copyWith(
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
+                  child: Text(notification.actionText!, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.primaryColor,),),
                 ),
             ],
           ),
@@ -355,32 +253,17 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 16,
         children: [
-          Icon(
-            icon,
-            color: AppColors.lightGreyColor,
-            size: 64,
-          ),
-          Text(
-            title,
-            style: AppTextStyles.subHeadingTextStyle,
-          ),
-          Text(
-            subtitle,
-            style: AppTextStyles.smallTextStyle.copyWith(
-              color: AppColors.lightGreyColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          Icon(icon, color: AppColors.lightGreyColor, size: 64,),
+          Text(title, style: AppTextStyles.subHeadingTextStyle,),
+          Text(subtitle, style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,), textAlign: TextAlign.center,),
         ],
       ),
     );
   }
 
   void _handleNotificationTap(AppNotification notification) {
-    // Mark as read
     context.read<NotificationProvider>().markAsRead(notification.id);
     
-    // Handle navigation
     if (notification.actionRoute != null) {
       context.push(notification.actionRoute!);
     } else {
@@ -427,23 +310,6 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> with Ti
         return AppColors.lightGreyColor;
       default:
         return AppColors.primaryColor;
-    }
-  }
-
-  String _formatTime(DateTime dateTime) {
-    final now = DateTime.now();
-    final difference = now.difference(dateTime);
-
-    if (difference.inMinutes < 1) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
-    } else {
-      return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
     }
   }
 }

@@ -173,3 +173,10 @@ After fixes, test the following:
 
 The signup page is now bug-free and fully functional! ✅
 
+
+
+
+
+
+
+

@@ -9,7 +9,7 @@ For deep linking to work properly with Universal Links (iOS) and App Links (Andr
 ## 📋 Prerequisites
 
 ### What You Need:
-1. **A domain name** (e.g., `flixbit.app`, `flixbit.com`)
+1. **A domain name** (e.g., `flixbit101.com`)
 2. **HTTPS hosting** (SSL certificate required)
 3. **Access to domain root directory** (to upload `.well-known` files)
 4. **App signing certificates** (Android: SHA-256 fingerprint, iOS: Team ID)
@@ -56,7 +56,7 @@ AABBCCDDEEFF00112233445566778899AABBCCDDEEFF00112233445566778899
 You need to create two files in your domain's `.well-known` directory:
 
 ```
-https://flixbit.app/
+https://flixbit101.com/
 ├── .well-known/
 │   ├── assetlinks.json          (for Android)
 │   └── apple-app-site-association (for iOS)
@@ -65,14 +65,14 @@ https://flixbit.app/
 ---
 
 #### **File 1: Android App Links** 
-**Path:** `https://flixbit.app/.well-known/assetlinks.json`
+**Path:** `https://flixbit101.com/.well-known/assetlinks.json`
 
 ```json
 [{
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "com.flixbit.app",
+    "package_name": "com.flixbit101.app",
     "sha256_cert_fingerprints": [
       "AABBCCDDEEFF00112233445566778899AABBCCDDEEFF00112233445566778899"
     ]
@@ -81,7 +81,7 @@ https://flixbit.app/
 ```
 
 **Replace:**
-- `com.flixbit.app` → Your actual package name from `android/app/build.gradle`
+- `com.flixbit101.app` → Your actual package name from `android/app/build.gradle`
 - `AABBCC...` → Your actual SHA-256 fingerprint (from Step 1)
 
 **Important notes:**
@@ -97,7 +97,7 @@ https://flixbit.app/
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "com.flixbit.app",
+    "package_name": "com.flixbit101.app",
     "sha256_cert_fingerprints": [
       "DEBUG_SHA256_HERE",
       "RELEASE_SHA256_HERE"
@@ -109,7 +109,7 @@ https://flixbit.app/
 ---
 
 #### **File 2: iOS Universal Links**
-**Path:** `https://flixbit.app/.well-known/apple-app-site-association`
+**Path:** `https://flixbit101.com/.well-known/apple-app-site-association`
 
 ```json
 {
@@ -117,7 +117,7 @@ https://flixbit.app/
     "apps": [],
     "details": [
       {
-        "appID": "9JA89QQLNQ.com.flixbit.app",
+        "appID": "9JA89QQLNQ.com.flixbit101.app",
         "paths": [
           "/referral",
           "/referral/*"
@@ -130,7 +130,7 @@ https://flixbit.app/
 
 **Replace:**
 - `9JA89QQLNQ` → Your actual Team ID
-- `com.flixbit.app` → Your actual Bundle Identifier
+- `com.flixbit101.app` → Your actual Bundle Identifier
 - `appID` format is always: `TEAM_ID.BUNDLE_ID`
 
 **Important notes:**
@@ -138,11 +138,11 @@ https://flixbit.app/
 - ✅ Must be accessible via **HTTPS only**
 - ✅ Must return `Content-Type: application/json`
 - ✅ Must be signed or served from Apple CDN
-- ✅ Can also be at root: `https://flixbit.app/apple-app-site-association`
+- ✅ Can also be at root: `https://flixbit101.com/apple-app-site-association`
 
 **Path patterns explained:**
-- `"/referral"` → Matches exactly `https://flixbit.app/referral`
-- `"/referral/*"` → Matches `https://flixbit.app/referral/anything`
+- `"/referral"` → Matches exactly `https://flixbit101.com/referral`
+- `"/referral/*"` → Matches `https://flixbit101.com/referral/anything`
 - `"*"` → Matches all paths (use carefully!)
 - `"NOT /admin/*"` → Exclude specific paths
 
@@ -252,7 +252,7 @@ server {
 
 #### **Test Android File:**
 ```bash
-curl -I https://flixbit.app/.well-known/assetlinks.json
+curl -I https://flixbit101.com/.well-known/assetlinks.json
 ```
 
 Expected response:
@@ -263,12 +263,12 @@ content-type: application/json
 
 View content:
 ```bash
-curl https://flixbit.app/.well-known/assetlinks.json
+curl https://flixbit101.com/.well-known/assetlinks.json
 ```
 
 #### **Test iOS File:**
 ```bash
-curl -I https://flixbit.app/.well-known/apple-app-site-association
+curl -I https://flixbit101.com/.well-known/apple-app-site-association
 ```
 
 Expected response:
@@ -281,7 +281,7 @@ content-type: application/json
 
 **For Android:**
 - Google's Statement List Generator: https://developers.google.com/digital-asset-links/tools/generator
-- Test your links: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://flixbit.app&relation=delegate_permission/common.handle_all_urls`
+- Test your links: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://flixbit101.com&relation=delegate_permission/common.handle_all_urls`
 
 **For iOS:**
 - Apple's App Site Association Validator: https://search.developer.apple.com/appsearch-validation-tool/
@@ -306,7 +306,7 @@ content-type: application/json
         <!-- Must match your domain -->
         <data
             android:scheme="https"
-            android:host="flixbit.app"
+            android:host="flixbit101.com"
             android:pathPrefix="/referral" />
     </intent-filter>
 </activity>
@@ -322,7 +322,7 @@ content-type: application/json
 ```xml
 <key>com.apple.developer.associated-domains</key>
 <array>
-    <string>applinks:flixbit.app</string>
+    <string>applinks:flixbit101.com</string>
 </array>
 ```
 
@@ -330,7 +330,7 @@ content-type: application/json
 1. Select your target → **Signing & Capabilities**
 2. Click **+ Capability**
 3. Add **Associated Domains**
-4. Add domain: `applinks:flixbit.app`
+4. Add domain: `applinks:flixbit101.com`
 
 ---
 
@@ -342,49 +342,49 @@ content-type: application/json
 ```bash
 # Test HTTPS link
 adb shell am start -a android.intent.action.VIEW \
-  -d "https://flixbit.app/referral?code=JOHN1234" \
-  com.flixbit.app
+  -d "https://flixbit101.com/referral?code=JOHN1234" \
+  com.flixbit101.app
 
 # Test custom scheme
 adb shell am start -a android.intent.action.VIEW \
   -d "flixbit://referral?code=JOHN1234" \
-  com.flixbit.app
+  com.flixbit101.app
 ```
 
 **Via Browser:**
 1. Open Chrome on device
-2. Type: `https://flixbit.app/referral?code=JOHN1234`
+2. Type: `https://flixbit101.com/referral?code=JOHN1234`
 3. Should open app directly (not browser)
 
 **Check verification status:**
 ```bash
-adb shell pm get-app-links com.flixbit.app
+adb shell pm get-app-links com.flixbit101.app
 ```
 
 Expected output:
 ```
-com.flixbit.app:
+com.flixbit101.app:
   ID: ...
   Signatures: [...]
   Domain verification state:
-    flixbit.app: verified
+    flixbit101.com: verified
 ```
 
 #### **Test on iOS:**
 
 **Via Safari:**
 1. Open Safari on device
-2. Type: `https://flixbit.app/referral?code=JOHN1234`
+2. Type: `https://flixbit101.com/referral?code=JOHN1234`
 3. Should open app directly
 
 **Via Simulator:**
 ```bash
-xcrun simctl openurl booted "https://flixbit.app/referral?code=JOHN1234"
+xcrun simctl openurl booted "https://flixbit101.com/referral?code=JOHN1234"
 ```
 
 **Via Notes app:**
 1. Open Notes app
-2. Type the link: `https://flixbit.app/referral?code=JOHN1234`
+2. Type the link: `https://flixbit101.com/referral?code=JOHN1234`
 3. Long press → Should show "Open in Flixbit"
 
 ---
@@ -400,7 +400,7 @@ xcrun simctl openurl booted "https://flixbit.app/referral?code=JOHN1234"
 
 **Debug:**
 ```bash
-adb shell pm get-app-links com.flixbit.app
+adb shell pm get-app-links com.flixbit101.app
 ```
 
 If shows `none` or `ask`, verification failed.
@@ -419,7 +419,7 @@ If shows `none` or `ask`, verification failed.
 - Associated domains not configured in Xcode
 
 **Debug:**
-- Check file exists: `curl https://flixbit.app/.well-known/apple-app-site-association`
+- Check file exists: `curl https://flixbit101.com/.well-known/apple-app-site-association`
 - Check Team ID and Bundle ID are correct
 - Verify associated domains in Xcode capabilities
 
@@ -431,27 +431,27 @@ If shows `none` or `ask`, verification failed.
 
 ### **Issue 3: Links work on one domain but not subdomain**
 
-**Example:** Works on `flixbit.app` but not `www.flixbit.app`
+**Example:** Works on `flixbit101.com` but not `www.flixbit101.com`
 
 **Solution:** Add both to configurations:
 
 **Android:**
 ```xml
-<data android:scheme="https" android:host="flixbit.app" />
-<data android:scheme="https" android:host="www.flixbit.app" />
+<data android:scheme="https" android:host="flixbit101.com" />
+<data android:scheme="https" android:host="www.flixbit101.com" />
 ```
 
 **iOS:**
 ```xml
 <array>
-    <string>applinks:flixbit.app</string>
-    <string>applinks:www.flixbit.app</string>
+    <string>applinks:flixbit101.com</string>
+    <string>applinks:www.flixbit101.com</string>
 </array>
 ```
 
 Upload files to both:
-- `https://flixbit.app/.well-known/`
-- `https://www.flixbit.app/.well-known/`
+- `https://flixbit101.com/.well-known/`
+- `https://www.flixbit101.com/.well-known/`
 
 ### **Issue 4: File returns 404**
 
@@ -487,15 +487,15 @@ firebase_dynamic_links: ^5.4.0
 
 // Generate dynamic link
 final dynamicLinkParams = DynamicLinkParameters(
-  link: Uri.parse('https://flixbit.app/referral?code=JOHN1234'),
-  uriPrefix: 'https://flixbit.page.link',
-  androidParameters: AndroidParameters(packageName: 'com.flixbit.app'),
-  iosParameters: IOSParameters(bundleId: 'com.flixbit.app'),
+  link: Uri.parse('https://flixbit101.com/referral?code=JOHN1234'),
+  uriPrefix: 'https://flixbit101.page.link',
+  androidParameters: AndroidParameters(packageName: 'com.flixbit101.app'),
+  iosParameters: IOSParameters(bundleId: 'com.flixbit101.app'),
 );
 
 final ShortDynamicLink shortLink = await dynamicLinks.buildShortLink(dynamicLinkParams);
 final Uri url = shortLink.shortUrl;
-// url = https://flixbit.page.link/AbCd
+// url = https://flixbit101.page.link/AbCd
 ```
 
 ---
@@ -536,3 +536,9 @@ final Uri url = shortLink.shortUrl;
 ---
 
 This complete domain setup will enable full deep linking functionality with proper app install attribution!
+
+
+
+
+
+

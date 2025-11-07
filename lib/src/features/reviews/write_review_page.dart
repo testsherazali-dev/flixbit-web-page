@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
@@ -7,6 +9,9 @@ import '../../res/apptextstyles.dart';
 import '../../models/review_model.dart';
 import '../../providers/reviews_provider.dart';
 import '../reviews/widgets/rating_widget.dart';
+import '../../config/points_config.dart';
+import '../../widgets/loading_widget.dart';
+import 'widgets/review_card.dart';
 
 class WriteReviewPage extends StatefulWidget {
   final String sellerId;
@@ -38,6 +43,16 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_)=> _loadReviews());
+  }
+
+  void _loadReviews() {
+    context.read<ReviewsProvider>().loadReviewsForSeller(widget.sellerId);
+  }
+
+  @override
   void dispose() {
     _commentController.dispose();
     super.dispose();
@@ -50,10 +65,7 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
       appBar: AppBar(
         backgroundColor: AppColors.darkBgColor,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-        ),
+        leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back, color: Colors.white)),
         title: Text(
           'Write Review',
           style: AppTextStyles.subHeadingTextStyle,
@@ -78,48 +90,18 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 24,
             children: [
-              // Seller Info Card
               _buildSellerInfoCard(),
-              
-              const SizedBox(height: 24),
-              
-              // Rating Section
               _buildRatingSection(),
-              
-              const SizedBox(height: 24),
-              
-              // Comment Section
               _buildCommentSection(),
-              
-              const SizedBox(height: 24),
-              
-              // Photo Section
               _buildPhotoSection(),
-              
-              const SizedBox(height: 24),
-              
-              // Verification Info
-              if (widget.verificationMethod != null)
-                _buildVerificationInfo(),
-              
-              const SizedBox(height: 24),
-              
-              // Points Reward Info
+              if (widget.verificationMethod != null) _buildVerificationInfo(),
               _buildPointsInfo(),
-              
-              const SizedBox(height: 24),
-              
-              // Error Message
-              if (_error != null)
-                _buildErrorMessage(),
-              
-              const SizedBox(height: 24),
-              
-              // Submit Button
+              if (_error != null) _buildErrorMessage(),
               _buildSubmitButton(),
-              
-              const SizedBox(height: 32),
+              _buildExistingReviewsSection(),
+              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -195,35 +177,11 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
   Widget _buildRatingSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
       children: [
-        Text(
-          'Rating *',
-          style: AppTextStyles.bodyTextStyle.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: RatingWidget(
-            initialRating: _rating,
-            isInteractive: true,
-            size: 40,
-            onRatingChanged: (rating) {
-              setState(() {
-                _rating = rating;
-              });
-            },
-          ),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: Text(
-            _getRatingText(),
-            style: AppTextStyles.smallTextStyle.copyWith(
-              color: AppColors.unSelectedGreyColor,
-            ),
-          ),
-        ),
+        Text('Rating *', style: AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600)),
+        Center(child: RatingWidget(initialRating: _rating, isInteractive: true, size: 40, onRatingChanged: (rating)=> setState(()=> _rating = rating))),
+        Center(child: Text(_getRatingText(), style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.unSelectedGreyColor))),
       ],
     );
   }
@@ -281,7 +239,7 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
+        SizedBox(
           height: 100,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
@@ -411,9 +369,10 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
   }
 
   Widget _buildPointsInfo() {
-    int points = 5; // Base points for rating
+    int points = PointsConfig.getPoints('review');
     if (_commentController.text.isNotEmpty) points += 5;
     if (_selectedImages.isNotEmpty) points += 10;
+    if (widget.verificationMethod != null) points += 15;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -564,15 +523,14 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
   }
 
   Future<void> _submitReview() async {
+    String currentUID = FirebaseAuth.instance.currentUser!.uid;
     if (_rating == 0) {
       _showError('Please select a rating');
       return;
     }
 
-    setState(() {
-      _isSubmitting = true;
-      _clearError();
-    });
+    setState(()=> _isSubmitting = true);
+    _clearError();
 
     try {
       final reviewsProvider = context.read<ReviewsProvider>();
@@ -585,7 +543,7 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
       }
 
       final success = await reviewsProvider.submitReview(
-        userId: 'current_user_id', // TODO: Get from auth provider
+        userId: currentUID,
         sellerId: widget.sellerId,
         rating: _rating.round(),
         comment: _commentController.text.trim().isEmpty ? null : _commentController.text.trim(),
@@ -596,34 +554,73 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
       );
 
       if (success) {
-        // Show success message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Review submitted successfully!'),
             backgroundColor: AppColors.primaryColor,
-            action: SnackBarAction(
-              label: 'View',
-              textColor: Colors.white,
-              onPressed: () {
-                // Navigate back to seller profile
-                Navigator.of(context).pop();
-              },
-            ),
+            action: SnackBarAction(label: 'View', textColor: Colors.white, onPressed: ()=> context.pop()),
           ),
         );
-        
-        // Navigate back
-        Navigator.of(context).pop();
+        context.pop();
       } else {
         _showError(reviewsProvider.error ?? 'Failed to submit review');
       }
     } catch (e) {
       _showError('An error occurred: $e');
     } finally {
-      setState(() {
-        _isSubmitting = false;
-      });
+      setState(()=> _isSubmitting = false);
     }
+  }
+
+  Widget _buildExistingReviewsSection() {
+    return Consumer<ReviewsProvider>(
+      builder: (context, provider, child) {
+        final reviews = provider.getReviewsForSeller(widget.sellerId);
+        final summary = provider.getReviewSummaryForSeller(widget.sellerId);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            Divider(color: AppColors.unSelectedGreyColor.withValues(alpha: 0.3)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Reviews (${reviews.length})', style: AppTextStyles.subHeadingTextStyle),
+                if (summary != null) 
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Icon(Icons.star, color: AppColors.primaryColor, size: 20),
+                      Text(summary.averageRating.toStringAsFixed(1), style: AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+              ],
+            ),
+            if (provider.isLoading) const LoadingWidget(),
+            if (!provider.isLoading && reviews.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  spacing: 16,
+                  children: [
+                    Icon(Icons.reviews, size: 64, color: AppColors.unSelectedGreyColor),
+                    Text('No reviews yet', style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor)),
+                    Text('Be the first to review ${widget.sellerName}!', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.unSelectedGreyColor)),
+                  ],
+                ),
+              ),
+            if (!provider.isLoading && reviews.isNotEmpty)
+              ...reviews.take(5).map((review)=> ReviewCard(review: review)),
+            if (reviews.length > 5)
+              TextButton(
+                onPressed: ()=> context.pop(),
+                child: Text('View all ${reviews.length} reviews', style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.primaryColor)),
+              ),
+          ],
+        );
+      },
+    );
   }
 }
 

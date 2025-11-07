@@ -7,7 +7,6 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../../res/app_colors.dart';
 import '../../../res/apptextstyles.dart';
-import '../../language_settings_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -69,13 +68,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     _buildSectionItemWidget(
                       title: l10n.language, 
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => const LanguageSettingsPage(),
-                          ),
-                        );
-                      }, 
+                      onTap: ()=> context.push(RouterEnum.languageSettingsView.routeName),
                       trailingText: l10n.english
                     ),
                     _SwitchTile(

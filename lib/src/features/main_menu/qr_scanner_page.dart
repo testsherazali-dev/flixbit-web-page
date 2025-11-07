@@ -282,15 +282,11 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
       await _scanService.recordScan(userId: userId, sellerId: sellerId, qrCode: qrData,);
 
       if (mounted) {
-        DisplayMessageHelper.showSnackbarMessage(context, title: 'Points awarded for QR scan!',
-            textIconColor: AppColors.whiteColor,
-            backgroundColor: AppColors.successColor);
+        DisplayMessageHelper.showSnackbarMessage(context, title: 'Points awarded for QR scan!', textIconColor: AppColors.whiteColor, backgroundColor: AppColors.successColor);
       }
 
-      // Navigate to seller profile
-      if (mounted) {
-        context.push('${RouterEnum.sellerProfileView.routeName}?sellerId=$sellerId&verificationMethod=qr_scan',);
-      }
+      // Prompt to rate seller
+      if (mounted) _showReviewPromptAfterQR(sellerId);
     } catch (e) {
       rethrow;
     }
@@ -314,10 +310,77 @@ class _ScannerPageState extends State<ScannerPage> with WidgetsBindingObserver {
 
       if (mounted) {
         await DisplayMessageHelper.showOfferRedemptionSuccess(context, offerId: offerId, pointsEarned:  redemption.pointsEarned);
+        _showReviewPromptAfterOffer(sellerId, offerId);
       }
     } catch (e) {
       rethrow;
     }
+  }
+
+  void _showReviewPromptAfterOffer(String sellerId, String offerId) {
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.darkBgColor,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            const Text('How was your experience?', style: AppTextStyles.bodyTextStyle),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(child: OutlinedButton(onPressed: ()=> context.pop(), child: const Text('Skip'))),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.pop();
+                      context.push('${RouterEnum.sellerProfileView.routeName}?sellerId=$sellerId&verificationMethod=offer_redemption&offerId=$offerId');
+                    },
+                    child: const Text('Rate Seller'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showReviewPromptAfterQR(String sellerId) {
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.darkBgColor,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            const Text('Want to rate this seller?', style: AppTextStyles.bodyTextStyle),
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(child: OutlinedButton(onPressed: ()=> context.pop(), child: const Text('Skip'))),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.pop();
+                      context.push('${RouterEnum.sellerProfileView.routeName}?sellerId=$sellerId&verificationMethod=qr_scan');
+                    },
+                    child: const Text('Rate Seller'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _pickImageFromGallery() async {

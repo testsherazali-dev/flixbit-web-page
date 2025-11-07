@@ -1,3 +1,4 @@
+import 'package:flixbit/src/widgets/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -28,17 +29,13 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) {
-        setState(() {
-          _selectedTabIndex = _tabController.index;
-        });
+        setState(()=> _selectedTabIndex = _tabController.index);
         _loadOffersForTab(_tabController.index);
       }
     });
 
     // Initial load
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadOffersForTab(0);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) =>  _loadOffersForTab(0));
   }
 
   void _loadOffersForTab(int index) {
@@ -46,15 +43,13 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
     switch (index) {
-      case 0: // All
+      case 0:
         provider.loadActiveOffers(category: _selectedCategory);
         break;
-      case 1: // Nearby
-        // TODO: Get user location and load nearby offers
-        // For now, load all offers
+      case 1:
         provider.loadActiveOffers(category: _selectedCategory);
         break;
-      case 2: // Followed
+      case 2:
         if (userId != null) {
           provider.loadFollowedSellersOffers(userId);
         }
@@ -77,19 +72,13 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             _buildHeader(context, l10n),
             
-            // Tab Bar
             _buildTabBar(l10n),
             
-            // Category Filter
             _buildCategoryFilter(),
             
-            // Offers List
-            Expanded(
-              child: _buildOffersList(),
-            ),
+            Expanded(child: _buildOffersList(),),
           ],
         ),
       ),
@@ -103,26 +92,12 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(
-              Icons.arrow_back,
-              color: AppColors.whiteColor,
-              size: 24,
-            ),
+            icon: const Icon(Icons.arrow_back,color: AppColors.whiteColor,size: 24,),
           ),
-          Expanded(
-            child: Text(
-              l10n.offers,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.subHeadingTextStyle,
-            ),
-          ),
+          Expanded(child: Text(l10n.offers,textAlign: TextAlign.center,style: AppTextStyles.subHeadingTextStyle,),),
           IconButton(
             onPressed: _showSearchDialog,
-            icon: const Icon(
-              Icons.search,
-              color: AppColors.whiteColor,
-              size: 24,
-            ),
+            icon: const Icon(Icons.search,color: AppColors.whiteColor,size: 24,),
           ),
         ],
       ),
@@ -138,9 +113,7 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: AppColors.primaryColor,
         unselectedLabelColor: AppColors.unSelectedGreyColor,
-        labelStyle: AppTextStyles.bodyTextStyle.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        labelStyle: AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600,),
         unselectedLabelStyle: AppTextStyles.bodyTextStyle,
         tabs: const [
           Tab(text: 'All'),
@@ -199,37 +172,24 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
     return Consumer<OffersProvider>(
       builder: (context, provider, child) {
         if (provider.loading && provider.offers.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
-          );
+          return LoadingWidget();
         }
 
         if (provider.error != null) {
           return Center(
             child: Column(
+              spacing: 16,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.error_outline,
-                  color: AppColors.unSelectedGreyColor,
-                  size: 48,
-                ),
-                const SizedBox(height: 16),
+                const Icon(Icons.error_outline,color: AppColors.unSelectedGreyColor,size: 48,),
                 Text(
                   provider.error!,
-                  style: AppTextStyles.bodyTextStyle.copyWith(
-                    color: AppColors.unSelectedGreyColor,
-                  ),
+                  style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => _loadOffersForTab(_selectedTabIndex),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                  ),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryColor,),
                   child: const Text('Retry'),
                 ),
               ],
@@ -243,25 +203,24 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
               children: [
-                Icon(
-                  Icons.local_offer_outlined,
-                  color: AppColors.unSelectedGreyColor,
-                  size: 64,
+                Column(
+                  spacing: 16,
+                  children: [
+                    Icon(
+                      Icons.local_offer_outlined,
+                      color: AppColors.unSelectedGreyColor,
+                      size: 64,
+                    ),
+                    Text(
+                      'No offers available',
+                      style: AppTextStyles.subHeadingTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'No offers available',
-                  style: AppTextStyles.subHeadingTextStyle.copyWith(
-                    color: AppColors.unSelectedGreyColor,
-                  ),
-                ),
-                const SizedBox(height: 8),
                 Text(
                   _getEmptyStateMessage(),
-                  style: AppTextStyles.bodyTextStyle.copyWith(
-                    color: AppColors.unSelectedGreyColor,
-                  ),
+                  style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -283,6 +242,122 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
           ),
         );
       },
+    );
+  }
+
+  Widget _buildOfferCard(Offer offer) {
+    return GestureDetector(
+      onTap: () {
+        context.push('${RouterEnum.offerDetailView.routeName}?offerId=${offer.id}');
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBgColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildOfferImage(offer),
+            
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6,),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          offer.displayDiscount,
+                          style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.whiteColor, fontWeight: FontWeight.bold,),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (offer.category != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6,),
+                          decoration: BoxDecoration(
+                            color: AppColors.darkGreyColor,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            offer.category!,
+                            style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.whiteColor,),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Column(
+                    spacing: 8,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(offer.title, style: AppTextStyles.rewardTitleStyle, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                      Text(offer.description, style: AppTextStyles.rewardDescStyle, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Icon(Icons.access_time, size: 16, color: AppColors.primaryColor,),
+                      const SizedBox(width: 4),
+                      Text(offer.validityStatus, style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.primaryColor,),),
+                      const Spacer(),
+                      if (offer.maxRedemptions != null)
+                        Row(
+                          children: [
+                            Icon(Icons.people_outline, size: 16, color: AppColors.unSelectedGreyColor,),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${offer.currentRedemptions}/${offer.maxRedemptions}',
+                              style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfferImage(Offer offer) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+      child: offer.imageUrl != null
+          ? Image.network(
+              offer.imageUrl!,
+              height: 180,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => _buildPlaceholderImage(offer),
+            )
+          : _buildPlaceholderImage(offer),
+    );
+  }
+
+  Widget _buildPlaceholderImage(Offer offer) {
+    return Container(
+      height: 180,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: _getGradientForType(offer.type),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(child: Icon(_getIconForType(offer.type), color: AppColors.whiteColor, size: 64,),),
     );
   }
 
@@ -312,174 +387,6 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
       default:
         return 'No offers available';
     }
-  }
-
-  Widget _buildOfferCard(Offer offer) {
-    return GestureDetector(
-      onTap: () {
-        context.push('${RouterEnum.offerDetailView.routeName}?offerId=${offer.id}');
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: AppColors.cardBgColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image
-            _buildOfferImage(offer),
-            
-            // Content
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Discount Badge & Category
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          offer.displayDiscount,
-                          style: AppTextStyles.captionTextStyle.copyWith(
-                            color: AppColors.whiteColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      if (offer.category != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.darkGreyColor,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            offer.category!,
-                            style: AppTextStyles.captionTextStyle.copyWith(
-                              color: AppColors.whiteColor,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  
-                  const SizedBox(height: 12),
-                  
-                  // Title
-                  Text(
-                    offer.title,
-                    style: AppTextStyles.rewardTitleStyle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  
-                  const SizedBox(height: 8),
-                  
-                  // Description
-                  Text(
-                    offer.description,
-                    style: AppTextStyles.rewardDescStyle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  
-                  const SizedBox(height: 12),
-                  
-                  // Footer (Expiry & Stats)
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.access_time,
-                        size: 16,
-                        color: AppColors.primaryColor,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        offer.validityStatus,
-                        style: AppTextStyles.captionTextStyle.copyWith(
-                          color: AppColors.primaryColor,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (offer.maxRedemptions != null)
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.people_outline,
-                              size: 16,
-                              color: AppColors.unSelectedGreyColor,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${offer.currentRedemptions}/${offer.maxRedemptions}',
-                              style: AppTextStyles.captionTextStyle.copyWith(
-                                color: AppColors.unSelectedGreyColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOfferImage(Offer offer) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-      child: offer.imageUrl != null
-          ? Image.network(
-              offer.imageUrl!,
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return _buildPlaceholderImage(offer);
-              },
-            )
-          : _buildPlaceholderImage(offer),
-    );
-  }
-
-  Widget _buildPlaceholderImage(Offer offer) {
-    return Container(
-      height: 180,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: _getGradientForType(offer.type),
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          _getIconForType(offer.type),
-          color: AppColors.whiteColor,
-          size: 64,
-        ),
-      ),
-    );
   }
 
   List<Color> _getGradientForType(OfferType type) {
@@ -521,22 +428,14 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardBgColor,
-        title: Text(
-          'Search Offers',
-          style: AppTextStyles.subHeadingTextStyle,
-        ),
+        title: Text('Search Offers', style: AppTextStyles.subHeadingTextStyle,),
         content: TextField(
           controller: _searchController,
           style: AppTextStyles.bodyTextStyle,
           decoration: InputDecoration(
             hintText: 'Search by title, description...',
-            hintStyle: AppTextStyles.bodyTextStyle.copyWith(
-              color: AppColors.unSelectedGreyColor,
-            ),
-            prefixIcon: const Icon(
-              Icons.search,
-              color: AppColors.primaryColor,
-            ),
+            hintStyle: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
+            prefixIcon: const Icon(Icons.search, color: AppColors.primaryColor,),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: AppColors.unSelectedGreyColor),
@@ -559,23 +458,18 @@ class _OffersPageState extends State<OffersPage> with SingleTickerProviderStateM
             },
             child: Text(
               'Cancel',
-              style: AppTextStyles.bodyTextStyle.copyWith(
-                color: AppColors.unSelectedGreyColor,
-              ),
+              style: AppTextStyles.bodyTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),
             ),
           ),
           ElevatedButton(
             onPressed: () {
               final query = _searchController.text.trim();
               if (query.isNotEmpty) {
-                Provider.of<OffersProvider>(context, listen: false)
-                    .searchOffers(query);
+                Provider.of<OffersProvider>(context, listen: false).searchOffers(query);
               }
               Navigator.pop(context);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColor,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryColor,),
             child: const Text('Search'),
           ),
         ],

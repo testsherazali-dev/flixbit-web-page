@@ -1,0 +1,163 @@
+⭐ Rate Sellers & Write Reviews + Earn Flixbit for Reviews – Flixbit App Overview
+
+⸻
+
+🎯 Purpose
+
+The Seller Rating & Review System in Flixbit ensures trust, transparency, and quality control within the platform.
+
+It allows users to:
+	•	Share their genuine experience with sellers or service providers.
+	•	Help other users make informed decisions.
+	•	Earn Flixbit points (in-app rewards) for verified and authentic reviews.
+
+It also helps sellers:
+	•	Build reputation through positive feedback.
+	•	Improve services based on user insights.
+	•	Gain higher visibility in the Flixbit app (top-rated sellers appear first).
+
+⸻
+
+⚙️ How the Rating & Review System Works
+
+⸻
+
+1. When Can a User Review a Seller
+
+A user becomes eligible to rate and review a seller when they have interacted with that seller through any of the following actions:
+	•	Scanned the seller’s QR code.
+	•	Redeemed an offer from that seller.
+	•	Watched that seller’s video ad or contest.
+	•	Purchased or claimed a reward from that seller.
+
+📌 This ensures only genuine interactions lead to reviews, preventing fake feedback.
+
+⸻
+
+2. Reviewing Process (User Side)
+
+Step-by-Step:
+	1.	User opens the seller’s profile or the “My Interactions” section.
+	2.	The “Rate & Review” option appears for eligible sellers.
+	3.	User gives:
+	•	Star Rating (1 to 5)
+	•	Text Review (optional) — describing experience, product quality, or service.
+	•	Optionally upload a photo/video as proof (if enabled).
+	4.	User submits the review.
+
+The review is then:
+	•	Temporarily stored as pending approval (for moderation).
+	•	Sent for Sub-Admin/Admin verification (to avoid spam or abusive content).
+	•	Once approved → published under the seller’s profile.
+
+⸻
+
+3. Seller Profile Review Display
+
+Each seller’s profile displays:
+	•	Average star rating (based on all user reviews).
+	•	Total number of ratings.
+	•	User comments with timestamps.
+	•	Optional media (if uploaded by users).
+	•	“Verified Buyer” tag for authentic interactions.
+
+Sellers can also:
+	•	Reply to reviews (optional feature).
+	•	View analytics on ratings over time.
+
+⸻
+
+4. Earning Flixbit Points for Reviews
+
+To encourage user participation, Flixbit rewards verified reviewers with Flixbit points after a successful review submission.
+
+Reward Process:
+	1.	User submits a review.
+	2.	Admin/Sub-Admin verifies it (to ensure it’s genuine).
+	3.	After approval, Flixbit points are automatically added to the user’s wallet.
+	4.	Notification sent:
+“🎉 You earned 10 Flixbits for your review of PizzaHub!”
+
+⸻
+
+5. Reward Rules and Validation
+Validation Check            - Description
+Genuine Interaction         - Review allowed only if user has interacted with the seller (via QR, offer, or ad).
+One Review per Transaction  - Users can review the same seller once per interaction.
+Content Moderation          - Reviews with spam or offensive language are rejected.
+Duplicate Prevention        - System prevents multiple reviews from same device/account for the same seller.
+
+6. Admin/Sub-Admin Control
+Role      - Responsibilities
+Admin     - Sets reward values (e.g., 10 Flixbits per verified review), approves or rejects flagged reviews, and controls visibility.
+Sub-Admin - Moderates reviews for assigned regions, ensures they align with community standards, and monitors fake accounts.
+
+They also have dashboards showing:
+	•	Top-rated sellers in each region.
+	•	Number of reviews submitted daily.
+	•	Total Flixbit distributed via reviews.
+
+⸻
+
+7. Seller Side
+Function           - Description
+View Reviews       - Sellers can read all approved reviews about their business.
+Respond to Reviews - Optionally reply to feedback to maintain credibility.
+Report Reviews     - Flag any unfair or fake review for admin moderation.
+Review Analytics   - Insights on ratings over time and user engagement quality.
+
+
+Positive reviews increase seller ranking and visibility in:
+	•	Offer listings
+	•	Search results
+	•	Recommendation feeds
+
+⸻
+
+8. Integration with Other Modules
+Module                   -  Connection with Reviews
+QR System                -  Users who scan seller’s QR become eligible to rate that seller.
+Offers System            -  After redeeming an offer, user gets “Rate this Seller” prompt.
+Rewards System           -  Verified reviews generate Flixbit rewards for users.
+Wallet System            -  Stores Flixbit earned through reviews.
+Push Notifications       -  Alerts users when their review is approved or rewarded.
+Seller Dashboard         -  Displays average ratings, top reviews, and engagement stats.
+Analytics Dashboard (Admin) - Tracks total reviews, rewards, and reputation trends.
+
+9. Example Flow
+
+Example 1 – Offer Redemption Review:
+	1.	User redeems an offer from “BurgerZone.”
+	2.	After redemption → app prompts: “Would you like to rate your experience?”
+	3.	User gives 5⭐ and a short review.
+	4.	Admin verifies → approves → user earns 10 Flixbits.
+	5.	Review shows publicly on BurgerZone’s profile.
+
+Example 2 – QR Interaction Review:
+	1.	User scans “TechMart” QR in-store.
+	2.	App unlocks a “Rate TechMart” option.
+	3.	User writes feedback → approved by Sub-Admin → rewarded with 5 Flixbits.
+
+⸻
+
+10. Anti-Fraud & Quality Measures
+	•	Each review is tied to a verified transaction or interaction ID.
+	•	AI/Manual moderation checks for duplicate content or fake accounts.
+	•	Admins can ban users who spam reviews for rewards.
+	•	Sellers can request review audits if they suspect manipulation.
+
+⸻
+
+✅ In Summary
+User      - Rate sellers, write reviews, and earn Flixbits for genuine feedback.
+Seller    - Receive reviews, reply to feedback, and monitor ratings.
+Sub-Admin - Moderate regional reviews and manage authenticity.
+Admin     - Define reward policy, approve reviews, and manage visibility system-wide.
+
+💡 Core Value of Review System in Flixbit
+
+The Rate & Review system strengthens platform trust and engagement, while the Earn Flixbit for Review feature adds monetary motivation.
+It ensures:
+
+Genuine feedback from real interactions → rewards for honest users → improved service quality → seller credibility → stronger platform community.
+

@@ -42,6 +42,7 @@ enum RouterEnum {
 
   //Profile pages
   linkedAccountsView('/linked_accounts_view'),
+  languageSettingsView('/language_settings_view'),
 
   //BottomNav
   homeView('/home_view'),

@@ -322,7 +322,7 @@ class DeepLinkService {
   }
 
   String generateTestUniversalLink(String referralCode) {
-    return 'https://flixbit.app/referral?code=$referralCode';
+    return 'https://flixbit101.com/referral?code=$referralCode';
   }
 
   /// Dispose subscriptions
@@ -332,4 +332,10 @@ class DeepLinkService {
     debugPrint('🧹 DeepLinkService disposed');
   }
 }
+
+
+
+
+
+
 

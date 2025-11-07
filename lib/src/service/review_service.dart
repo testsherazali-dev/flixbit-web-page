@@ -43,6 +43,19 @@ class ReviewService {
         throw Exception('Interaction verification failed');
       }
 
+      // Enforce one review per interaction (offer-based)
+      if (offerId != null) {
+        final existingForOffer = await _firestore
+            .collection(FirebaseConstants.reviewsCollection)
+            .where('userId', isEqualTo: userId)
+            .where('offerId', isEqualTo: offerId)
+            .limit(1)
+            .get();
+        if (existingForOffer.docs.isNotEmpty) {
+          throw Exception('You have already reviewed this offer');
+        }
+      }
+
       // Calculate points earned
       int pointsEarned = await _calculatePoints(
         userId: userId,
@@ -286,9 +299,12 @@ class ReviewService {
         .where('status', isEqualTo: ReviewStatus.approved.name)
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => Review.fromJson(doc.data()))
-            .toList());
+        .map((snapshot) {
+          debugPrint("Size: ${snapshot.size}");
+          return snapshot.docs
+              .map((doc) => Review.fromJson(doc.data()))
+              .toList();
+    });
   }
 
   /// Get user's review history
@@ -310,5 +326,67 @@ class ReviewService {
         .doc(sellerId)
         .snapshots()
         .map((doc) => doc.exists ? ReviewSummary.fromJson(doc.data()!) : null);
+  }
+
+  /// Public eligibility check wrapper
+  Future<bool> canUserReview({
+    required String userId,
+    required String sellerId,
+    required ReviewType type,
+    String? offerId,
+  }) async {
+    final baseEligible = await _canUserReview(userId, sellerId, type);
+    if (!baseEligible) return false;
+
+    // Per-interaction enforcement (offer)
+    if (offerId != null) {
+      final existingForOffer = await _firestore
+          .collection(FirebaseConstants.reviewsCollection)
+          .where('userId', isEqualTo: userId)
+          .where('offerId', isEqualTo: offerId)
+          .limit(1)
+          .get();
+      if (existingForOffer.docs.isNotEmpty) return false;
+    }
+
+    return true;
+  }
+
+  /// Add seller reply to a review
+  Future<void> addSellerReply({
+    required String reviewId,
+    required String reply,
+  }) async {
+    try {
+      await _firestore
+          .collection(FirebaseConstants.reviewsCollection)
+          .doc(reviewId)
+          .update({
+        'sellerReply': reply,
+        'sellerReplyDate': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('Error adding seller reply: $e');
+      rethrow;
+    }
+  }
+
+  /// Edit seller reply on a review
+  Future<void> editSellerReply({
+    required String reviewId,
+    required String reply,
+  }) async {
+    try {
+      await _firestore
+          .collection(FirebaseConstants.reviewsCollection)
+          .doc(reviewId)
+          .update({
+        'sellerReply': reply,
+        'sellerReplyDate': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('Error editing seller reply: $e');
+      rethrow;
+    }
   }
 }

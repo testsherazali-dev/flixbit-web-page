@@ -18,7 +18,7 @@ class ShareService {
   /// Generate universal link (HTTPS) for referral code
   String generateUniversalLink(String referralCode) {
     // Universal link - requires domain setup
-    return 'https://flixbit.app/referral?code=$referralCode';
+    return 'https://flixbit101.com/referral?code=$referralCode';
   }
 
   /// Generate compelling share message
@@ -219,3 +219,9 @@ $universalLink''';
     }
   }
 }
+
+
+
+
+
+

@@ -1,3 +1,4 @@
+import 'package:flixbit/src/service/user_service.dart';
 import 'package:flutter/material.dart';
 import '../../../res/app_colors.dart';
 import '../../../res/apptextstyles.dart';
@@ -51,12 +52,21 @@ class ReviewCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'User ${review.userId.substring(0, 8)}...', // Masked user ID
-                        style: isCompact 
-                            ? AppTextStyles.smallTextStyle.copyWith(fontWeight: FontWeight.w600)
-                            : AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600),
-                      ),
+                      FutureBuilder(future: UserService.getUserByID(sellerID: review.userId), builder: (_, snapshot){
+                        if(snapshot.hasData && snapshot.requireData != null){
+                          return Text(snapshot.requireData!.name, style: isCompact
+                              ? AppTextStyles.smallTextStyle.copyWith(fontWeight: FontWeight.w600)
+                              : AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600),);
+                        }
+
+                        return  Text(
+                          'User ${review.userId.substring(0, 8)}...', // Masked user ID
+                          style: isCompact
+                              ? AppTextStyles.smallTextStyle.copyWith(fontWeight: FontWeight.w600)
+                              : AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600),
+                        );
+                      }),
+
                       const SizedBox(height: 2),
                       Row(
                         children: [
@@ -308,32 +318,18 @@ class ReviewSummaryCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
         children: [
-          // Overall rating
           Row(
             children: [
-              Text(
-                averageRating.toStringAsFixed(1),
-                style: AppTextStyles.headingTextStyle3.copyWith(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              Text(averageRating.toStringAsFixed(1), style: AppTextStyles.headingTextStyle3.copyWith(fontSize: 32, fontWeight: FontWeight.bold,),),
               const SizedBox(width: 8),
               Column(
+                spacing: 4,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RatingWidget(
-                    initialRating: averageRating,
-                    size: 20,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '$totalReviews reviews',
-                    style: AppTextStyles.smallTextStyle.copyWith(
-                      color: AppColors.unSelectedGreyColor,
-                    ),
-                  ),
+                  RatingWidget(initialRating: averageRating, size: 20,),
+                  Text('$totalReviews reviews', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.unSelectedGreyColor,),),
                 ],
               ),
               const Spacer(),
@@ -344,25 +340,14 @@ class ReviewSummaryCard extends StatelessWidget {
                   children: badges.take(2).map((badge) => Container(
                     margin: const EdgeInsets.only(bottom: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryColor.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      badge,
-                      style: AppTextStyles.captionTextStyle.copyWith(
-                        color: AppColors.primaryColor,
-                        fontSize: 10,
-                      ),
-                    ),
+                    decoration: BoxDecoration(color: AppColors.primaryColor.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12),),
+                    child: Text(badge, style: AppTextStyles.captionTextStyle.copyWith(color: AppColors.primaryColor, fontSize: 10,),),
                   )).toList(),
                 ),
             ],
           ),
+
           
-          const SizedBox(height: 16),
-          
-          // Rating distribution
           RatingDistributionWidget(
             ratingDistribution: ratingDistribution,
             totalReviews: totalReviews,

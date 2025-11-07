@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -20,16 +22,29 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.flixbit101.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>flixbit</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Need permission to upload profile image.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Need permission to upload profile image</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>We don't need to access to the microphone</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Need permission to upload profile image.</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
@@ -51,26 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<!-- Deep Links Configuration -->
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>flixbit</string>
-			</array>
-			<key>CFBundleURLName</key>
-			<string>com.flixbit.app</string>
-		</dict>
-	</array>
-	<!-- Universal Links Configuration -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:flixbit.app</string>
+		<string>applinks:flixbit101.com</string>
 	</array>
 </dict>
 </plist>

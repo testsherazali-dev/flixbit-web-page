@@ -1,4 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flixbit/src/helpers/format_helper.dart';
+import 'package:flixbit/src/widgets/loading_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -46,17 +49,10 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Header with balance
-            SliverToBoxAdapter(
-              child: _buildHeader(context, l10n),
-            ),
+            SliverToBoxAdapter(child: _buildHeader(context, l10n),),
             
-            // Tab bar
-            SliverToBoxAdapter(
-              child: _buildTabBar(),
-            ),
+            SliverToBoxAdapter(child: _buildTabBar(),),
             
-            // Tab content
             SliverFillRemaining(
               child: TabBarView(
                 controller: _tabController,
@@ -78,25 +74,14 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
       child: Column(
         spacing: 16,
         children: [
-          // Top row with back button and title
           Row(
             children: [
               IconButton(
                 onPressed: () => context.pop(),
-                icon: const Icon(
-                  Icons.arrow_back,
-                  color: AppColors.whiteColor,
-                  size: 24,
-                ),
+                icon: const Icon(Icons.arrow_back, color: AppColors.whiteColor, size: 24,),
               ),
-              Expanded(
-                child: Text(
-                  l10n.rewards,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.subHeadingTextStyle,
-                ),
-              ),
-              const SizedBox(width: 48), // Balance the back button
+              Expanded(child: Text(l10n.rewards, textAlign: TextAlign.center, style: AppTextStyles.subHeadingTextStyle,)),
+
             ],
           ),
           
@@ -121,20 +106,12 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
                       children: [
-                        Text(
-                          'Your Flixbit Balance',
-                          style: AppTextStyles.smallTextStyle.copyWith(
-                            color: AppColors.whiteColor.withValues(alpha: 0.9),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
+                        Text('Your Flixbit Balance', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.whiteColor.withValues(alpha: 0.9),),),
                         Text(
                           '${rewardProvider.userBalance}',
-                          style: AppTextStyles.headingTextStyle.copyWith(
-                            color: AppColors.whiteColor,
-                            fontSize: 24,
-                          ),
+                          style: AppTextStyles.headingTextStyle.copyWith(color: AppColors.whiteColor, fontSize: 24,),
                         ),
                       ],
                     ),
@@ -189,11 +166,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
     return Consumer<RewardProvider>(
       builder: (context, rewardProvider, child) {
         if (rewardProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
-          );
+          return LoadingWidget();
         }
 
         if (rewardProvider.error != null) {
@@ -202,16 +175,8 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 16,
               children: [
-                Icon(
-                  Icons.error_outline,
-                  color: AppColors.errorColor,
-                  size: 48,
-                ),
-                Text(
-                  rewardProvider.error!,
-                  style: AppTextStyles.smallTextStyle,
-                  textAlign: TextAlign.center,
-                ),
+                Icon(Icons.error_outline, color: AppColors.errorColor, size: 48,),
+                Text(rewardProvider.error!, style: AppTextStyles.smallTextStyle, textAlign: TextAlign.center,),
                 ElevatedButton(
                   onPressed: () => rewardProvider.refresh(),
                   child: const Text('Retry'),
@@ -227,19 +192,9 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 16,
               children: [
-                Icon(
-                  Icons.card_giftcard_outlined,
-                  color: AppColors.lightGreyColor,
-                  size: 48,
-                ),
-                Text(
-                  'No rewards available',
-                  style: AppTextStyles.subHeadingTextStyle,
-                ),
-                Text(
-                  'Check back later for new rewards!',
-                  style: AppTextStyles.smallTextStyle,
-                ),
+                Icon(Icons.card_giftcard_outlined, color: AppColors.lightGreyColor, size: 48,),
+                Text('No rewards available', style: AppTextStyles.subHeadingTextStyle,),
+                Text('Check back later for new rewards!', style: AppTextStyles.smallTextStyle,),
               ],
             ),
           );
@@ -250,18 +205,11 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
           color: AppColors.primaryColor,
           child: CustomScrollView(
             slivers: [
-              // Filters
-              SliverToBoxAdapter(
-                child: _buildFilters(rewardProvider),
-              ),
-              
-              // Recommended section (if user has balance)
+              SliverToBoxAdapter(child: _buildFilters(rewardProvider),),
+
               if (rewardProvider.userBalance > 0 && rewardProvider.recommendedRewards.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: _buildRecommendedSection(rewardProvider),
-                ),
-              
-              // Rewards list
+                SliverToBoxAdapter(child: _buildRecommendedSection(rewardProvider),),
+
               SliverPadding(
                 padding: const EdgeInsets.all(16),
                 sliver: SliverList(
@@ -287,7 +235,6 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
       child: Column(
         spacing: 12,
         children: [
-          // Category filter chips
           if (rewardProvider.availableCategories.isNotEmpty) ...[
             SizedBox(
               height: 40,
@@ -318,9 +265,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                     child: FilterChip(
                       label: Text(_getCategoryDisplayName(category)),
                       selected: rewardProvider.selectedCategory == category,
-                      onSelected: (selected) {
-                        rewardProvider.setCategoryFilter(selected ? category : null);
-                      },
+                      onSelected: (selected) => rewardProvider.setCategoryFilter(selected ? category : null),
                       selectedColor: AppColors.primaryColor.withValues(alpha: 0.3),
                       checkmarkColor: AppColors.primaryColor,
                     ),
@@ -376,7 +321,6 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
       child: Column(
         spacing: 12,
         children: [
-          // Header row
           Row(
             children: [
               if (reward.isFeatured)
@@ -386,13 +330,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                     color: AppColors.primaryColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    'FEATURED',
-                    style: AppTextStyles.smallBoldTextStyle.copyWith(
-                      color: AppColors.whiteColor,
-                      fontSize: 10,
-                    ),
-                  ),
+                  child: Text('FEATURED', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.whiteColor, fontSize: 10,),),
                 ),
               const Spacer(),
               Container(
@@ -403,15 +341,12 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                 ),
                 child: Text(
                   _getCategoryDisplayName(reward.category),
-                  style: AppTextStyles.smallTextStyle.copyWith(
-                    color: _getCategoryColor(reward.category),
-                  ),
+                  style: AppTextStyles.smallTextStyle.copyWith(color: _getCategoryColor(reward.category),),
                 ),
               ),
             ],
           ),
 
-          // Content row
           Row(
             spacing: 16,
             children: [
@@ -426,51 +361,24 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: reward.imageUrl != null
-                      ? Image.network(
-                          reward.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => _buildPlaceholderIcon(reward.category),
-                        )
+                      ? CachedNetworkImage(imageUrl: reward.imageUrl!, fit: BoxFit.cover,                     errorWidget: (context, error, stackTrace) => _buildPlaceholderIcon(reward.category),)
                       : _buildPlaceholderIcon(reward.category),
                 ),
               ),
 
-              // Content
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 8,
                   children: [
-                    Text(
-                      reward.title,
-                      style: AppTextStyles.rewardTitleStyle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      reward.description,
-                      style: AppTextStyles.rewardDescStyle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    Text(reward.title, style: AppTextStyles.rewardTitleStyle, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                    Text(reward.description, style: AppTextStyles.rewardDescStyle, maxLines: 2, overflow: TextOverflow.ellipsis,),
 
-                    // Stock status
                     if (!reward.isInStock)
-                      Text(
-                        'Out of Stock',
-                        style: AppTextStyles.smallTextStyle.copyWith(
-                          color: AppColors.errorColor,
-                        ),
-                      )
+                      Text('Out of Stock', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.errorColor,),)
                     else if (reward.stockQuantity <= 5)
-                      Text(
-                        'Only ${reward.stockQuantity} left!',
-                        style: AppTextStyles.smallTextStyle.copyWith(
-                          color: AppColors.orangeColor,
-                        ),
-                      ),
+                      Text('Only ${reward.stockQuantity} left!', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.orangeColor,),),
 
-                    // Points cost and button
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -480,13 +388,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                             color: AppColors.primaryColor.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
-                            '${reward.pointsCost} points',
-                            style: AppTextStyles.smallBoldTextStyle.copyWith(
-                              color: AppColors.primaryColor,
-                            ),
-                          ),
-                        ),
+                          child: Text('${reward.pointsCost} points', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.primaryColor,),),),
                         ElevatedButton(
                           onPressed: canRedeem ? () => _navigateToRewardDetail(reward.id) : null,
                           style: ElevatedButton.styleFrom(
@@ -494,14 +396,11 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
                                 ? AppColors.primaryColor
                                 : AppColors.darkGreyColor,
                             foregroundColor: AppColors.whiteColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),),
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           ),
-                          child: Text(
-                            _getButtonText(canAfford, hasReachedLimit, reward),
+                          child: Text(_getButtonText(canAfford, hasReachedLimit, reward),
                             style: AppTextStyles.smallBoldTextStyle.copyWith(
                               color: canRedeem
                                   ? AppColors.whiteColor
@@ -525,11 +424,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
     return Consumer<RewardProvider>(
       builder: (context, rewardProvider, child) {
         if (rewardProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
-          );
+          return LoadingWidget();
         }
 
         if (rewardProvider.userRedemptions.isEmpty) {
@@ -538,19 +433,9 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 16,
               children: [
-                Icon(
-                  Icons.card_giftcard_outlined,
-                  color: AppColors.lightGreyColor,
-                  size: 48,
-                ),
-                Text(
-                  'No rewards redeemed yet',
-                  style: AppTextStyles.subHeadingTextStyle,
-                ),
-                Text(
-                  'Start earning points and redeem your first reward!',
-                  style: AppTextStyles.smallTextStyle,
-                ),
+                Icon(Icons.card_giftcard_outlined, color: AppColors.lightGreyColor, size: 48,),
+                Text('No rewards redeemed yet', style: AppTextStyles.subHeadingTextStyle,),
+                Text('Start earning points and redeem your first reward!', style: AppTextStyles.smallTextStyle,),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => _tabController.animateTo(0),
@@ -586,7 +471,6 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
   }
 
   Widget _buildRedemptionCard(dynamic redemption) {
-    // This will be implemented when we create the redemption model
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -601,42 +485,21 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Reward #${redemption.id.substring(0, 8)}',
-                style: AppTextStyles.rewardTitleStyle,
-              ),
+              Text('Reward #${redemption.id.substring(0, 8)}', style: AppTextStyles.rewardTitleStyle,),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _getStatusColor(redemption.status).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  redemption.statusText,
-                  style: AppTextStyles.smallTextStyle.copyWith(
-                    color: _getStatusColor(redemption.status),
-                  ),
-                ),
+                child: Text(redemption.statusText, style: AppTextStyles.smallTextStyle.copyWith(color: _getStatusColor(redemption.status),),),
               ),
             ],
           ),
-          Text(
-            'Redeemed for ${redemption.pointsSpent} points',
-            style: AppTextStyles.smallTextStyle,
-          ),
-          Text(
-            'Code: ${redemption.redemptionCode}',
-            style: AppTextStyles.smallBoldTextStyle.copyWith(
-              color: AppColors.primaryColor,
-            ),
-          ),
+          Text('Redeemed for ${redemption.pointsSpent} points', style: AppTextStyles.smallTextStyle,),
+          Text('Code: ${redemption.redemptionCode}', style: AppTextStyles.smallBoldTextStyle.copyWith(color: AppColors.primaryColor,),),
           if (redemption.expiresAt != null)
-            Text(
-              'Expires: ${_formatDate(redemption.expiresAt)}',
-              style: AppTextStyles.smallTextStyle.copyWith(
-                color: AppColors.lightGreyColor,
-              ),
-            ),
+            Text('Expires: ${FormattingHelper.getRewardFormattedDate(redemption.expiresAt)}', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,),),
         ],
       ),
     );
@@ -654,11 +517,7 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
           end: Alignment.bottomRight,
         ),
       ),
-      child: Icon(
-        _getCategoryIcon(category),
-        color: AppColors.whiteColor,
-        size: 40,
-      ),
+      child: Icon(_getCategoryIcon(category), color: AppColors.whiteColor, size: 40,),
     );
   }
 
@@ -671,6 +530,114 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
     if (hasReachedLimit) return 'Limit Reached';
     if (!canAfford) return 'Insufficient Points';
     return 'Redeem';
+  }
+
+  Widget _buildRecommendedSection(RewardProvider rewardProvider) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primaryColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.primaryColor.withValues(alpha: 0.3),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Icon(Icons.star, color: AppColors.primaryColor, size: 20,),
+              Text('Recommended for You', style: AppTextStyles.bodyTextStyle.copyWith(fontWeight: FontWeight.w600, color: AppColors.primaryColor,),),
+            ],
+          ),
+          Text('Based on your ${rewardProvider.userBalance} points balance', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.lightGreyColor,),),
+          SizedBox(
+            height: _size.height*0.27, // Fixed height for horizontal scroll
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: rewardProvider.recommendedRewards.length,
+              itemBuilder: (context, index) {
+                final reward = rewardProvider.recommendedRewards[index];
+                return Container(
+                  width: _size.width*0.8,
+                  margin: const EdgeInsets.only(right: 12),
+                  child: _buildRecommendedRewardCard(reward, rewardProvider),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecommendedRewardCard(Reward reward, RewardProvider rewardProvider) {
+    final canAfford = rewardProvider.canAffordReward(reward);
+    final hasReachedLimit = rewardProvider.hasReachedRedemptionLimit(reward);
+    final canRedeem = canAfford && !hasReachedLimit && reward.canBeRedeemed;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.cardBgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: reward.isFeatured 
+            ? Border.all(color: AppColors.primaryColor.withValues(alpha: 0.5), width: 1)
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          // Image
+          Container(
+            width: double.infinity,
+            height: 80,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: _getCategoryColor(reward.category).withValues(alpha: 0.1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: reward.imageUrl != null
+                  ? CachedNetworkImage(imageUrl:reward.imageUrl!, fit: BoxFit.cover, errorWidget: (context, error, stackTrace) => _buildPlaceholderIcon(reward.category),)
+                  : _buildPlaceholderIcon(reward.category),
+            ),
+          ),
+
+          Text(reward.title, style: AppTextStyles.smallBoldTextStyle, maxLines: 2, overflow: TextOverflow.ellipsis,),
+
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: AppColors.primaryColor.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(6),),
+            child: Text('${reward.pointsCost} points', style: AppTextStyles.smallTextStyle.copyWith(color: AppColors.primaryColor, fontSize: 10,),),
+          ),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: canRedeem ? () => _navigateToRewardDetail(reward.id) : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: canRedeem
+                    ? AppColors.primaryColor
+                    : AppColors.darkGreyColor,
+                foregroundColor: AppColors.whiteColor,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+              ),
+              child: Text(_getButtonText(canAfford, hasReachedLimit, reward), style: AppTextStyles.smallTextStyle.copyWith(color: canRedeem ? AppColors.whiteColor : AppColors.lightGreyColor, fontSize: 10,),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   String _getCategoryDisplayName(RewardCategory category) {
@@ -761,164 +728,6 @@ class _RewardsPageState extends State<RewardsPage> with TickerProviderStateMixin
   }
 
   Color _getStatusColor(dynamic status) {
-    // This will be implemented when we have the redemption model
     return AppColors.primaryColor;
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
-  Widget _buildRecommendedSection(RewardProvider rewardProvider) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primaryColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.primaryColor.withValues(alpha: 0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.star,
-                color: AppColors.primaryColor,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Recommended for You',
-                style: AppTextStyles.bodyTextStyle.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryColor,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            'Based on your ${rewardProvider.userBalance} points balance',
-            style: AppTextStyles.smallTextStyle.copyWith(
-              color: AppColors.lightGreyColor,
-            ),
-          ),
-          SizedBox(
-            height: _size.height*0.27, // Fixed height for horizontal scroll
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: rewardProvider.recommendedRewards.length,
-              itemBuilder: (context, index) {
-                final reward = rewardProvider.recommendedRewards[index];
-                return Container(
-                  width: _size.width*0.8,
-                  margin: const EdgeInsets.only(right: 12),
-                  child: _buildRecommendedRewardCard(reward, rewardProvider),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecommendedRewardCard(Reward reward, RewardProvider rewardProvider) {
-    final canAfford = rewardProvider.canAffordReward(reward);
-    final hasReachedLimit = rewardProvider.hasReachedRedemptionLimit(reward);
-    final canRedeem = canAfford && !hasReachedLimit && reward.canBeRedeemed;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cardBgColor,
-        borderRadius: BorderRadius.circular(12),
-        border: reward.isFeatured 
-            ? Border.all(color: AppColors.primaryColor.withValues(alpha: 0.5), width: 1)
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          // Image
-          Container(
-            width: double.infinity,
-            height: 80,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: _getCategoryColor(reward.category).withValues(alpha: 0.1),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: reward.imageUrl != null
-                  ? Image.network(
-                      reward.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _buildPlaceholderIcon(reward.category),
-                    )
-                  : _buildPlaceholderIcon(reward.category),
-            ),
-          ),
-
-          // Title
-          Text(
-            reward.title,
-            style: AppTextStyles.smallBoldTextStyle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-
-          // Points cost
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              '${reward.pointsCost} points',
-              style: AppTextStyles.smallTextStyle.copyWith(
-                color: AppColors.primaryColor,
-                fontSize: 10,
-              ),
-            ),
-          ),
-
-          // Redeem button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: canRedeem ? () => _navigateToRewardDetail(reward.id) : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: canRedeem
-                    ? AppColors.primaryColor
-                    : AppColors.darkGreyColor,
-                foregroundColor: AppColors.whiteColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-              ),
-              child: Text(
-                _getButtonText(canAfford, hasReachedLimit, reward),
-                style: AppTextStyles.smallTextStyle.copyWith(
-                  color: canRedeem
-                      ? AppColors.whiteColor
-                      : AppColors.lightGreyColor,
-                  fontSize: 10,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

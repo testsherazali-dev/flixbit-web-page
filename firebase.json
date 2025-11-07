@@ -1,1 +1,38 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"flixbit-gaming-app","appId":"1:953669361375:android:d9884ca57a46b74fc0936a","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"flixbit-gaming-app","appId":"1:953669361375:ios:034239aa38022684c0936a","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"flixbit-gaming-app","configurations":{"android":"1:953669361375:android:d9884ca57a46b74fc0936a","ios":"1:953669361375:ios:034239aa38022684c0936a"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "flixbit-gaming-app",
+          "appId": "1:953669361375:android:d9884ca57a46b74fc0936a",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "flixbit-gaming-app",
+          "appId": "1:953669361375:ios:034239aa38022684c0936a",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "flixbit-gaming-app",
+          "configurations": {
+            "android": "1:953669361375:android:d9884ca57a46b74fc0936a",
+            "ios": "1:953669361375:ios:034239aa38022684c0936a"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

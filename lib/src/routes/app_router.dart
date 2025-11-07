@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flixbit/src/features/authentication/login_page.dart';
 import 'package:flixbit/src/features/authentication/signup_page.dart';
+import 'package:flixbit/src/features/language_settings_page.dart';
 import 'package:flixbit/src/features/linked_accounts_page.dart';
 import 'package:flixbit/src/features/main_menu/qr_scanner_page.dart';
 import 'package:flixbit/src/features/main_menu/wallet_page/buy_flixbit_points_page.dart';
@@ -236,8 +237,8 @@ final GoRouter appRouter = GoRouter(
       builder: (BuildContext context, GoRouterState state) => const LinkedAccountsPage(),
     ),
     GoRoute(
-      path: RouterEnum.linkedAccountsView.routeName,
-      builder: (BuildContext context, GoRouterState state) => const LinkedAccountsPage(),
+      path: RouterEnum.languageSettingsView.routeName,
+      builder: (BuildContext context, GoRouterState state) => const LanguageSettingsPage(),
     ),
     GoRoute(
       path: RouterEnum.sellerQRCodeTrackingView.routeName,

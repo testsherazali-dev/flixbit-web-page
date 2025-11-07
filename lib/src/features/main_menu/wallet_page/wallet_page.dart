@@ -74,7 +74,6 @@ class _WalletPageState extends State<WalletPage> {
           if (wallet.isLoading && wallet.balance == null) {
             return LoadingWidget();
           }
-
           if (wallet.error != null) {
             return Center(
               child: Column(
@@ -616,5 +615,4 @@ class _WalletPageState extends State<WalletPage> {
         return l10n.refunded;
     }
   }
-
 }
